@@ -322,22 +322,7 @@ export default function Home() {
               <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
                 {UPCOMING_DROPS.map((drop) => {
                   const notified = notifiedDrops.includes(drop.id);
-                  if (showClassicHome) {
-    return (
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => setShowClassicHome(false)}
-          className="fixed right-5 top-5 z-50 rounded-full border border-white/30 bg-black/40 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-black/65"
-        >
-          Back to Full Landing Page
-        </button>
-        <PreviousHome />
-      </div>
-    );
-  }
-
-  return (
+                  return (
                     <div
                       key={drop.id}
                       className="flex flex-col justify-between rounded-2xl border border-white/10 bg-black/35 p-4"
@@ -479,7 +464,7 @@ export default function Home() {
                 Explore Cities
               </h4>
               <ul className="mt-3 space-y-2 text-xs text-zinc-400">
-                {CITIES.slice(0, 5).map((city) => (
+                {CITIES.map((city) => (
                   <li key={city.id}>
                     <button
                       type="button"

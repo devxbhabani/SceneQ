@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { CITIES } from "../data/shows";
 import { CheckIcon, CloseIcon, SparklesIcon } from "./Icons";
 
 export default function ListShowModal({ onClose }) {
@@ -95,11 +96,11 @@ export default function ListShowModal({ onClose }) {
                   onChange={(e) => setCity(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#1A1A22] px-3 py-2.5 text-xs text-white focus:border-[#DF1827] focus:outline-none"
                 >
-                  <option>Mumbai</option>
-                  <option>Bengaluru</option>
-                  <option>Delhi NCR</option>
-                  <option>Hyderabad</option>
-                  <option>Pune</option>
+                  {CITIES.map((item) => (
+                    <option key={item.id} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
