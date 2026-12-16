@@ -300,7 +300,8 @@ export const CURATED_COLLECTIONS = [
     count: "14 Movies",
     filterCategory: "movies",
     filterQuick: "imax",
-    accent: "from-[#DF1827]/80 via-rose-950/80 to-zinc-950",
+    accent: "from-[#DF1827] to-[#B9121F] text-white border-[#DF1827]",
+    darkCard: true,
   },
   {
     id: "col-comedy",
@@ -309,7 +310,8 @@ export const CURATED_COLLECTIONS = [
     count: "22 Shows",
     filterCategory: "comedy",
     filterQuick: null,
-    accent: "from-amber-600/70 via-amber-950/80 to-zinc-950",
+    accent: "from-rose-50 to-white text-zinc-900 border-rose-200",
+    darkCard: false,
   },
   {
     id: "col-under500",
@@ -318,7 +320,8 @@ export const CURATED_COLLECTIONS = [
     count: "31 Picks",
     filterCategory: "all",
     filterQuick: "under500",
-    accent: "from-emerald-600/70 via-emerald-950/80 to-zinc-950",
+    accent: "from-red-50 to-white text-zinc-900 border-rose-200",
+    darkCard: false,
   },
   {
     id: "col-sundowner",
@@ -327,7 +330,8 @@ export const CURATED_COLLECTIONS = [
     count: "18 Experiences",
     filterCategory: "experiences",
     filterQuick: null,
-    accent: "from-violet-600/70 via-purple-950/80 to-zinc-950",
+    accent: "from-rose-50 to-white text-zinc-900 border-rose-200",
+    darkCard: false,
   },
 ];
 

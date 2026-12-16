@@ -62,11 +62,11 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-5"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#121219] shadow-2xl"
+        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Close */}
@@ -74,7 +74,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
           type="button"
           onClick={onClose}
           aria-label="Close booking dialog"
-          className="absolute right-4 top-4 z-20 rounded-full border border-white/15 bg-black/50 p-2 text-zinc-300 backdrop-blur-md transition hover:bg-white/15 hover:text-white"
+          className="absolute right-4 top-4 z-20 rounded-full border border-zinc-200 bg-white/90 p-2 text-zinc-600 shadow-xs transition hover:bg-zinc-100 hover:text-zinc-900"
         >
           <CloseIcon className="h-4 w-4" />
         </button>
@@ -83,63 +83,63 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
           /* Confirmation E-Ticket View */
           <div className="p-6 sm:p-8">
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/40">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 ring-1 ring-emerald-200">
                 <CheckIcon className="h-7 w-7" />
               </div>
-              <span className="mt-4 text-xs font-bold tracking-widest text-emerald-400 uppercase">
+              <span className="mt-4 text-xs font-bold tracking-widest text-emerald-600 uppercase">
                 Instant Entry Confirmed
               </span>
-              <h2 className="font-display mt-1 text-2xl font-bold text-white">
+              <h2 className="font-display mt-1 text-2xl font-bold text-zinc-900">
                 You&apos;re on the list!
               </h2>
-              <p className="mt-1 text-sm text-zinc-400">
+              <p className="mt-1 text-sm text-zinc-500">
                 Show this SceneQ pass at the venue gate—no paper printouts, no queue.
               </p>
             </div>
 
-            <div className="mt-6 overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-white/[0.06] to-white/[0.02]">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50/70 to-white">
               <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
                   <img
                     src={confirmedTicket.image}
                     alt={confirmedTicket.showTitle}
-                    className="h-20 w-14 rounded-xl object-cover ring-1 ring-white/15"
+                    className="h-20 w-14 rounded-xl object-cover shadow-sm ring-1 ring-zinc-200"
                   />
                   <div>
-                    <div className="text-xs font-semibold text-[#ff5663]">
+                    <div className="text-xs font-bold text-[#DF1827]">
                       {confirmedTicket.format}
                     </div>
-                    <h3 className="font-display text-lg font-bold text-white">
+                    <h3 className="font-display text-lg font-bold text-zinc-900">
                       {confirmedTicket.showTitle}
                     </h3>
-                    <p className="mt-0.5 text-xs text-zinc-300">{confirmedTicket.venue}</p>
-                    <p className="mt-1 text-xs font-medium text-zinc-400">
+                    <p className="mt-0.5 text-xs text-zinc-600">{confirmedTicket.venue}</p>
+                    <p className="mt-1 text-xs font-semibold text-zinc-700">
                       {confirmedTicket.dateLabel} • {confirmedTicket.time}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 p-3">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-white text-black">
+                <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-zinc-50 text-zinc-900">
                     <QrIcon className="h-10 w-10" />
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] uppercase tracking-wider text-zinc-400">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                       Pass ID
                     </div>
-                    <div className="font-mono text-xs font-bold text-white">
+                    <div className="font-mono text-xs font-bold text-zinc-900">
                       {confirmedTicket.bookingId}
                     </div>
-                    <div className="mt-1 text-[11px] font-semibold text-emerald-400">
+                    <div className="mt-1 text-[11px] font-bold text-[#DF1827]">
                       Seats: {confirmedTicket.seats.join(", ")}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-dashed border-white/15 bg-black/25 px-5 py-3 text-xs text-zinc-300">
+              <div className="flex items-center justify-between border-t border-dashed border-rose-200 bg-rose-50/60 px-5 py-3 text-xs text-zinc-700">
                 <span>Total Paid (incl. taxes)</span>
-                <span className="font-display text-sm font-bold text-white">
+                <span className="font-display text-sm font-bold text-zinc-900">
                   ₹{confirmedTicket.total.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -149,7 +149,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full rounded-full bg-[#DF1827] py-3 text-sm font-bold text-white transition hover:bg-[#c51422] sm:w-auto sm:px-8"
+                className="w-full rounded-full bg-[#DF1827] py-3 text-sm font-bold text-white shadow-md shadow-[#DF1827]/20 transition hover:bg-[#c51422] sm:w-auto sm:px-8"
               >
                 Done
               </button>
@@ -159,30 +159,30 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
           /* Selection Flow */
           <div>
             {/* Show Header */}
-            <div className="flex gap-4 border-b border-white/10 bg-gradient-to-r from-[#DF1827]/15 via-transparent to-transparent p-5 sm:p-6">
+            <div className="flex gap-4 border-b border-zinc-200 bg-gradient-to-r from-rose-50 via-white to-white p-5 sm:p-6">
               <img
                 src={show.image}
                 alt={show.title}
-                className="h-28 w-20 shrink-0 rounded-xl object-cover ring-1 ring-white/15 sm:h-32 sm:w-24"
+                className="h-28 w-20 shrink-0 rounded-xl object-cover shadow-md ring-1 ring-zinc-200 sm:h-32 sm:w-24"
               />
               <div className="pr-8">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#DF1827]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#ff5663]">
+                  <span className="rounded-full bg-[#DF1827]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#DF1827]">
                     {show.format}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400">
-                    <StarIcon className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-zinc-800">
+                    <StarIcon className="h-3.5 w-3.5 text-[#DF1827]" />
                     {show.rating}
                   </span>
-                  <span className="text-xs text-zinc-400">• {show.duration}</span>
+                  <span className="text-xs text-zinc-500">• {show.duration}</span>
                 </div>
-                <h2 className="font-display mt-1.5 text-xl font-bold text-white sm:text-2xl">
+                <h2 className="font-display mt-1.5 text-xl font-bold text-zinc-900 sm:text-2xl">
                   {show.title}
                 </h2>
-                <p className="mt-1 text-xs font-medium text-zinc-400">
+                <p className="mt-1 text-xs font-medium text-zinc-500">
                   {show.genre} • {show.language}
                 </p>
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-300">
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-600">
                   {show.description}
                 </p>
               </div>
@@ -191,7 +191,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
             <div className="space-y-6 p-5 sm:p-6">
               {/* Date Picker */}
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500">
                   <CalendarIcon className="h-3.5 w-3.5 text-[#DF1827]" />
                   1. Select Date
                 </label>
@@ -205,12 +205,16 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
                         onClick={() => setSelectedDate(d.id)}
                         className={`rounded-xl border px-3 py-2 text-center transition ${
                           active
-                            ? "border-[#DF1827] bg-[#DF1827]/20 text-white"
-                            : "border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25"
+                            ? "border-[#DF1827] bg-[#DF1827] text-white shadow-sm"
+                            : "border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-[#DF1827]/40"
                         }`}
                       >
                         <div className="text-xs font-bold">{d.label}</div>
-                        <div className="text-[11px] text-zinc-400">{d.sub}</div>
+                        <div
+                          className={`text-[11px] ${active ? "text-rose-100" : "text-zinc-500"}`}
+                        >
+                          {d.sub}
+                        </div>
                       </button>
                     );
                   })}
@@ -219,7 +223,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 
               {/* Venue & Showtime */}
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500">
                   <MapPinIcon className="h-3.5 w-3.5 text-[#DF1827]" />
                   2. Choose Venue &amp; Time
                 </label>
@@ -233,19 +237,19 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
                         onClick={() => setSelectedShowtime(st)}
                         className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                           active
-                            ? "border-[#DF1827] bg-[#DF1827]/15"
-                            : "border-white/10 bg-white/[0.03] hover:border-white/25"
+                            ? "border-[#DF1827] bg-rose-50/70"
+                            : "border-zinc-200 bg-zinc-50/60 hover:border-[#DF1827]/40"
                         }`}
                       >
                         <div>
-                          <div className="text-sm font-semibold text-white">{st.venue}</div>
-                          <div className="text-[11px] text-zinc-400">{st.format}</div>
+                          <div className="text-sm font-bold text-zinc-900">{st.venue}</div>
+                          <div className="text-[11px] text-zinc-500">{st.format}</div>
                         </div>
                         <span
                           className={`rounded-lg px-3 py-1 text-xs font-bold ${
                             active
                               ? "bg-[#DF1827] text-white"
-                              : "border border-white/15 bg-black/40 text-zinc-200"
+                              : "border border-zinc-200 bg-white text-zinc-800"
                           }`}
                         >
                           {st.time}
@@ -259,13 +263,13 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
               {/* Mini Interactive Seat Selector */}
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500">
                     <TicketIcon className="h-3.5 w-3.5 text-[#DF1827]" />
                     3. Tap Seats (Max 6)
                   </label>
-                  <div className="flex items-center gap-3 text-[11px] text-zinc-400">
+                  <div className="flex items-center gap-3 text-[11px] text-zinc-500">
                     <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-sm border border-white/30 bg-white/5" />
+                      <span className="h-2.5 w-2.5 rounded-sm border border-zinc-300 bg-white" />
                       Available
                     </span>
                     <span className="inline-flex items-center gap-1">
@@ -273,17 +277,17 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
                       Selected
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-zinc-700" />
+                      <span className="h-2.5 w-2.5 rounded-sm bg-zinc-200" />
                       Sold
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-3 rounded-2xl border border-white/10 bg-black/35 p-4">
+                <div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50/80 p-4">
                   {/* Stage / Screen Indicator */}
                   <div className="mx-auto mb-5 w-3/4">
-                    <div className="h-1.5 w-full rounded-full bg-gradient-to-r from-transparent via-[#DF1827] to-transparent opacity-80" />
-                    <p className="mt-1 text-center text-[10px] font-semibold tracking-widest text-zinc-500 uppercase">
+                    <div className="h-1.5 w-full rounded-full bg-gradient-to-r from-transparent via-[#DF1827] to-transparent opacity-85" />
+                    <p className="mt-1 text-center text-[10px] font-bold tracking-widest text-zinc-400 uppercase">
                       Stage / Screen This Way
                     </p>
                   </div>
@@ -297,10 +301,10 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
                           className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="flex items-center justify-between sm:w-36">
-                            <span className="text-xs font-semibold text-zinc-300">
+                            <span className="text-xs font-bold text-zinc-700">
                               {tier.label}
                             </span>
-                            <span className="text-[11px] font-medium text-zinc-400">
+                            <span className="text-[11px] font-semibold text-zinc-500">
                               ₹{tierPrice}
                             </span>
                           </div>
@@ -316,10 +320,10 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
                                   onClick={() => toggleSeat(seatId)}
                                   className={`h-8 w-8 rounded-lg text-[11px] font-bold transition ${
                                     isUnavailable
-                                      ? "cursor-not-allowed bg-zinc-800/80 text-zinc-600"
+                                      ? "cursor-not-allowed bg-zinc-200 text-zinc-400"
                                       : isSelected
-                                        ? "bg-[#DF1827] text-white shadow-md shadow-[#DF1827]/30"
-                                        : "border border-white/15 bg-white/[0.04] text-zinc-300 hover:border-[#DF1827]/60 hover:text-white"
+                                        ? "bg-[#DF1827] text-white shadow-sm shadow-[#DF1827]/30"
+                                        : "border border-zinc-300 bg-white text-zinc-700 hover:border-[#DF1827] hover:text-[#DF1827]"
                                   }`}
                                 >
                                   {seatId}
@@ -335,14 +339,14 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
               </div>
 
               {/* Sticky Checkout Bar */}
-              <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <div className="text-xs text-zinc-400">
+                  <div className="text-xs font-medium text-zinc-600">
                     {selectedSeats.length > 0
                       ? `${selectedSeats.length} seat${selectedSeats.length > 1 ? "s" : ""} (${selectedSeats.join(", ")}) • Incl. ₹${pricing.fee} fee`
                       : "Select at least 1 seat to continue"}
                   </div>
-                  <div className="font-display mt-0.5 text-xl font-bold text-white">
+                  <div className="font-display mt-0.5 text-xl font-bold text-zinc-900">
                     ₹{pricing.total.toLocaleString("en-IN")}
                   </div>
                 </div>
@@ -351,7 +355,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
                   type="button"
                   disabled={selectedSeats.length === 0}
                   onClick={handleConfirm}
-                  className="rounded-full bg-[#DF1827] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#DF1827]/25 transition hover:bg-[#c51422] disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-400 disabled:shadow-none"
+                  className="rounded-full bg-[#DF1827] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#DF1827]/25 transition hover:bg-[#c51422] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-500 disabled:shadow-none"
                 >
                   Confirm &amp; Get Pass
                 </button>
