@@ -1,70 +1,54 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import Footer from "../components/layout/Footer";
+import Navbar from "../components/layout/Navbar";
+import BookingModal from "../components/modals/BookingModal";
+import CityModal from "../components/modals/CityModal";
+import ListShowModal from "../components/modals/ListShowModal";
+import PassesModal from "../components/modals/PassesModal";
+import HeroSpotlight from "../components/shows/HeroSpotlight";
+import ShowCard from "../components/shows/ShowCard";
+import { Badge } from "../components/ui/Badge";
+import {
+  BellIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  QrIcon,
+  SparklesIcon,
+  TicketIcon,
+} from "../components/ui/Icons";
 import {
   CATEGORIES,
-  CITIES,
   CURATED_COLLECTIONS,
   HERO_SPOTLIGHTS,
   QUICK_FILTERS,
   SHOWS,
   UPCOMING_DROPS,
 } from "../data/shows";
-import BookingModal from "./BookingModal";
-import CityModal from "./CityModal";
-import HeroSpotlight from "./HeroSpotlight";
-import {
-  BellIcon,
-  BrandLogo,
-  CheckIcon,
-  ChevronRightIcon,
-  QrIcon,
-  SparklesIcon,
-  TicketIcon,
-} from "./Icons";
-import ListShowModal from "./ListShowModal";
-import Navbar from "./Navbar";
-import PassesModal from "./PassesModal";
+import { useCity } from "../hooks/useCity";
+import { usePasses } from "../hooks/usePasses";
+import { useShowsFilter } from "../hooks/useShowsFilter";
 import PreviousHome from "./PreviousHome";
-import ShowCard from "./ShowCard";
 
 export default function Home() {
-  const [selectedCity, setSelectedCity] = useState(CITIES[0]);
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [quickFilter, setQuickFilter] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const { cities, selectedCity, setSelectedCity } = useCity();
+  const { passes, addPass } = usePasses();
+  const {
+    activeCategory,
+    setActiveCategory,
+    quickFilter,
+    setQuickFilter,
+    searchQuery,
+    setSearchQuery,
+    filteredShows,
+    resetFilters,
+  } = useShowsFilter(SHOWS, selectedCity.id);
+
   const [cityModalOpen, setCityModalOpen] = useState(false);
   const [passesModalOpen, setPassesModalOpen] = useState(false);
   const [listShowModalOpen, setListShowModalOpen] = useState(false);
   const [activeShow, setActiveShow] = useState(null);
-  const [passes, setPasses] = useState([]);
   const [notifiedDrops, setNotifiedDrops] = useState([]);
   const [showClassicHome, setShowClassicHome] = useState(false);
-
-  const filteredShows = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return SHOWS.filter((show) => {
-      const matchesCity = show.cities.includes(selectedCity.id);
-      const matchesCategory = activeCategory === "all" || show.category === activeCategory;
-      const matchesSearch =
-        !q ||
-        show.title.toLowerCase().includes(q) ||
-        show.genre.toLowerCase().includes(q) ||
-        show.venue.toLowerCase().includes(q) ||
-        show.language.toLowerCase().includes(q);
-
-      let matchesQuick = true;
-      if (quickFilter === "today") matchesQuick = show.dateTag === "today";
-      if (quickFilter === "weekend") matchesQuick = show.dateTag === "weekend";
-      if (quickFilter === "under500") matchesQuick = show.price <= 500;
-      if (quickFilter === "imax") matchesQuick = show.isImax;
-      if (quickFilter === "selling-fast") matchesQuick = show.sellingFast;
-
-      return matchesCity && matchesCategory && matchesSearch && matchesQuick;
-    });
-  }, [selectedCity.id, activeCategory, quickFilter, searchQuery]);
-
-  const handleConfirmBooking = (ticket) => {
-    setPasses((prev) => [ticket, ...prev]);
-  };
 
   const toggleNotify = (dropId) => {
     setNotifiedDrops((prev) =>
@@ -77,12 +61,6 @@ export default function Home() {
     setQuickFilter(collection.filterQuick);
     const el = document.getElementById("explore-shows");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const resetFilters = () => {
-    setActiveCategory("all");
-    setQuickFilter(null);
-    setSearchQuery("");
   };
 
   if (showClassicHome) {
@@ -124,7 +102,6 @@ export default function Home() {
 
         {/* Explore Section: Categories + Quick Filters + Shows Grid */}
         <section id="explore-shows" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          {/* Category Tabs */}
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#DF1827]">
@@ -259,9 +236,7 @@ export default function Home() {
                 >
                   <span
                     className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                      col.darkCard
-                        ? "bg-white/20 text-white"
-                        : "bg-rose-100 text-[#DF1827]"
+                      col.darkCard ? "bg-white/20 text-white" : "bg-rose-100 text-[#DF1827]"
                     }`}
                   >
                     {col.count}
@@ -298,10 +273,10 @@ export default function Home() {
           <div className="rounded-3xl border border-rose-200 bg-gradient-to-br from-rose-50 via-white to-red-50/70 p-6 shadow-sm sm:p-8">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-md">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DF1827] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-xs">
+                <Badge variant="crimson">
                   <BellIcon className="h-3.5 w-3.5" />
                   Early Access Alerts
-                </span>
+                </Badge>
                 <h2 className="font-display mt-3 text-2xl font-bold text-zinc-900 sm:text-3xl">
                   Upcoming Tours &amp; Ticket Drops
                 </h2>
@@ -433,104 +408,18 @@ export default function Home() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-zinc-200 bg-zinc-50">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2.5">
-                <BrandLogo className="h-8 w-8" />
-                <span className="font-display text-xl font-bold text-zinc-900">
-                  Scene<span className="text-[#DF1827]">Q</span>
-                </span>
-              </div>
-              <p className="mt-3 max-w-sm text-xs leading-relaxed text-zinc-600">
-                SceneQ is your all-in-one entertainment companion to discover, book, and experience
-                the best movies, concerts, comedy shows, and live events in your city—without ever
-                waiting in line.
-              </p>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900">
-                Explore Cities
-              </h4>
-              <ul className="mt-3 space-y-2 text-xs text-zinc-600">
-                {CITIES.map((city) => (
-                  <li key={city.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCity(city);
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="transition hover:text-[#DF1827]"
-                    >
-                      Shows in {city.name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900">
-                Categories
-              </h4>
-              <ul className="mt-3 space-y-2 text-xs text-zinc-600">
-                {CATEGORIES.filter((c) => c.id !== "all").map((cat) => (
-                  <li key={cat.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveCategory(cat.id);
-                        document
-                          .getElementById("explore-shows")
-                          ?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className="transition hover:text-[#DF1827]"
-                    >
-                      {cat.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-200 pt-6 text-xs text-zinc-500 sm:flex-row">
-            <p>© {new Date().getFullYear()} SceneQ Entertainment. Skip the queue, catch the scene.</p>
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setShowClassicHome(true)}
-                className="hover:text-[#DF1827]"
-              >
-                Classic Home
-              </button>
-              <button
-                type="button"
-                onClick={() => setListShowModalOpen(true)}
-                className="hover:text-[#DF1827]"
-              >
-                Partner With Us
-              </button>
-              <button
-                type="button"
-                onClick={() => setPassesModalOpen(true)}
-                className="hover:text-[#DF1827]"
-              >
-                Retrieve Passes
-              </button>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer
+        onSelectCity={setSelectedCity}
+        onSelectCategory={setActiveCategory}
+        onOpenClassicHome={() => setShowClassicHome(true)}
+        onOpenListShow={() => setListShowModalOpen(true)}
+        onOpenPasses={() => setPassesModalOpen(true)}
+      />
 
       {/* Modals */}
       {cityModalOpen && (
         <CityModal
-          cities={CITIES}
+          cities={cities}
           selectedCity={selectedCity}
           onSelectCity={setSelectedCity}
           onClose={() => setCityModalOpen(false)}
@@ -541,7 +430,7 @@ export default function Home() {
         <BookingModal
           show={activeShow}
           onClose={() => setActiveShow(null)}
-          onConfirmBooking={handleConfirmBooking}
+          onConfirmBooking={addPass}
         />
       )}
 
