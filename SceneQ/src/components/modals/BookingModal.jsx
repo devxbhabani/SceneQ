@@ -85,11 +85,11 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 
 	return (
 		<div
-			className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-5"
+			className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-5 no-scrollbar"
 			onClick={onClose}
 		>
 			<div
-				className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white shadow-2xl"
+				className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white shadow-2xl no-scrollbar"
 				onClick={(e) => e.stopPropagation()}
 			>
 				{/* Top Close */}
@@ -97,7 +97,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 					type="button"
 					onClick={onClose}
 					aria-label="Close booking dialog"
-					className="absolute right-4 top-4 z-20 rounded-full border border-zinc-200 bg-white/90 p-2 text-zinc-600 shadow-xs transition hover:bg-zinc-100 hover:text-zinc-900"
+					className="absolute right-4 top-4 z-20 rounded-full border border-zinc-200 bg-white/90 p-2 text-zinc-600 shadow-xs transition hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
 				>
 					<CloseIcon className="h-4 w-4" />
 				</button>
@@ -224,7 +224,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 									<CalendarIcon className="h-3.5 w-3.5 text-[#DF1827]" />
 									1. Select Date
 								</label>
-								<div className="mt-2.5 grid grid-cols-4 gap-2">
+								<div className="mt-2.5 grid grid-cols-4 gap-2 cursor-pointer">
 									{DATES.map((d) => {
 										const active = selectedDate === d.id;
 										return (
@@ -232,7 +232,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 												key={d.id}
 												type="button"
 												onClick={() => setSelectedDate(d.id)}
-												className={`rounded-xl border px-3 py-2 text-center transition ${
+												className={`rounded-xl border px-3 py-2 text-center transition cursor-pointer ${
 													active
 														? "border-[#DF1827] bg-[#DF1827] text-white shadow-sm"
 														: "border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-[#DF1827]/40"
@@ -321,7 +321,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 								<div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50/80 p-4">
 									{/* Stage / Screen Indicator */}
 									<div className="mx-auto mb-5 w-3/4">
-										<div className="h-1.5 w-full rounded-full bg-gradient-to-r from-transparent via-[#DF1827] to-transparent opacity-85" />
+										<div className="h-1.5 w-full rounded-full bg-linear-to-r from-transparent via-[#DF1827] to-transparent opacity-85" />
 										<p className="mt-1 text-center text-[10px] font-bold tracking-widest text-zinc-400 uppercase">
 											Stage / Screen This Way
 										</p>
@@ -359,7 +359,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 																	onClick={() =>
 																		toggleSeat(seatId)
 																	}
-																	className={`h-8 w-8 rounded-lg text-[11px] font-bold transition ${
+																	className={`h-8 w-8 rounded-lg text-[11px] font-bold transition cursor-pointer ${
 																		isUnavailable
 																			? "cursor-not-allowed bg-zinc-200 text-zinc-400"
 																			: isSelected
