@@ -7,6 +7,7 @@ import {
 	SearchIcon,
 	TicketIcon,
 } from "../ui/Icons";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const NAV_LINKS = [
 	{ id: "movies", label: "Movies" },
@@ -28,6 +29,8 @@ export default function Navbar({
 	onOpenListShow,
 }) {
 	const searchInputRef = useRef(null);
+	const navigate = useNavigate();
+	const location = useLocation();
 
 	useEffect(() => {
 		const handleKeyDown = (e) => {
@@ -42,6 +45,15 @@ export default function Navbar({
 
 	const scrollToExplore = (categoryId) => {
 		onSelectCategory(categoryId);
+		if (location.pathname !== "/") {
+			navigate("/");
+			setTimeout(() => {
+				document
+					.getElementById("explore-shows")
+					?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}, 60);
+			return;
+		}
 		const el = document.getElementById("explore-shows");
 		if (el) {
 			el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -53,10 +65,9 @@ export default function Navbar({
 			<div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
 				{/* Left: Brand + City */}
 				<div className="flex items-center gap-3 sm:gap-5">
-					<a
-						href="#top"
-						onClick={(e) => {
-							e.preventDefault();
+					<Link
+						to="/"
+						onClick={() => {
 							window.scrollTo({ top: 0, behavior: "smooth" });
 							onSelectCategory("all");
 						}}
@@ -71,12 +82,12 @@ export default function Navbar({
 								Skip the Queue
 							</span>
 						</div>
-					</a>
+					</Link>
 
 					<button
 						type="button"
 						onClick={onOpenCityModal}
-						className="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-[#DF1827]/40 hover:bg-rose-50/60 sm:text-sm"
+						className="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-[#DF1827]/40 hover:bg-rose-50/60 sm:text-sm cursor-pointer"
 					>
 						<MapPinIcon className="h-3.5 w-3.5 text-[#DF1827]" />
 						<span>{selectedCity.name}</span>
@@ -115,7 +126,7 @@ export default function Navbar({
 
 				{/* Right: Quick Links + Passes + CTA */}
 				<div className="flex items-center gap-2 sm:gap-3">
-					<nav className="hidden items-center gap-1 xl:flex">
+					<nav className="hidden items-center gap-1 xl:flex ">
 						{NAV_LINKS.map((link) => {
 							const active = activeCategory === link.id;
 							return (
@@ -123,7 +134,7 @@ export default function Navbar({
 									key={link.id}
 									type="button"
 									onClick={() => scrollToExplore(link.id)}
-									className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+									className={`rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
 										active
 											? "bg-rose-50 text-[#DF1827]"
 											: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
@@ -138,7 +149,7 @@ export default function Navbar({
 					<button
 						type="button"
 						onClick={onOpenListShow}
-						className="hidden rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-[#DF1827]/40 hover:bg-rose-50/50 hover:text-[#DF1827] lg:inline-flex"
+						className="hidden rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-[#DF1827]/40 hover:bg-rose-50/50 hover:text-[#DF1827] lg:inline-flex cursor-pointer"
 					>
 						List Your Show
 					</button>
@@ -146,7 +157,7 @@ export default function Navbar({
 					<button
 						type="button"
 						onClick={onOpenPasses}
-						className="relative inline-flex items-center gap-2 rounded-full bg-[#DF1827] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-[#DF1827]/25 transition hover:bg-[#c51422] sm:px-4 sm:py-2 sm:text-sm"
+						className="relative inline-flex items-center gap-2 rounded-full bg-[#DF1827] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-[#DF1827]/25 transition hover:bg-[#c51422] sm:px-4 sm:py-2 sm:text-sm cursor-pointer"
 					>
 						<TicketIcon className="h-4 w-4" />
 						<span>My Passes</span>
