@@ -6,6 +6,7 @@ import { otpTokens } from "../models/otpSchema.js";
 import { users } from "../models/userSchema.js";
 import { signAccessToken } from "../utills/jwt.js";
 import { generateOtp, hashOtp } from "../utills/otp.js";
+import { sendOtpEmail } from "./mailServices.js";
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -25,9 +26,12 @@ function sanitizeUser(user) {
 }
 
 async function sendOtpNotification({ identifier, otp, purpose }) {
-	// Replace with Nodemailer / Resend (email) or Twilio / MSG91 (SMS) in production
+	// Replace with SMS provider (Twilio / MSG91) when identifier is a phone number
 	if (process.env.NODE_ENV !== "production") {
 		console.log(`[SceneQ OTP] (${purpose}) ${identifier} -> ${otp}`);
+	}
+	if (identifier.includes("@")) {
+		await sendOtpEmail({ to: identifier, otp, purpose });
 	}
 }
 
@@ -76,16 +80,25 @@ async function issueOtp(identifier, purpose) {
 	const otp = generateOtp(6);
 	const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
 
-	await db.insert(otpTokens).values({
-		identifier: normalized,
-		purpose,
-		otpHash: hashOtp(otp),
-		attempts: 0,
-		lastSentAt: now,
-		expiresAt,
-	});
+	const [inserted] = await db
+		.insert(otpTokens)
+		.values({
+			identifier: normalized,
+			purpose,
+			otpHash: hashOtp(otp),
+			attempts: 0,
+			lastSentAt: now,
+			expiresAt,
+		})
+		.returning();
 
-	await sendOtpNotification({ identifier: normalized, otp, purpose });
+	try {
+		await sendOtpNotification({ identifier: normalized, otp, purpose });
+	} catch {
+		await db.delete(otpTokens).where(eq(otpTokens.id, inserted.id));
+		throw new AppError("Failed to send OTP email. Please try again.", 502);
+	}
+
 	return { expiresAt };
 }
 
