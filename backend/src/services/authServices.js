@@ -1,0 +1,293 @@
+import bcrypt from "bcryptjs";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { db } from "../config/db.js";
+import { ROLES } from "../constants/roles.js";
+import { otpTokens } from "../models/otpSchema.js";
+import { users } from "../models/userSchema.js";
+import { signAccessToken } from "../utills/jwt.js";
+import { generateOtp, hashOtp } from "../utills/otp.js";
+
+const OTP_TTL_MS = 5 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
+
+export class AppError extends Error {
+	constructor(message, statusCode = 400) {
+		super(message);
+		this.statusCode = statusCode;
+	}
+}
+
+function sanitizeUser(user) {
+	if (!user) return null;
+	const { passwordHash: _removed, ...safeUser } = user;
+	return safeUser;
+}
+
+async function sendOtpNotification({ identifier, otp, purpose }) {
+	// Replace with Nodemailer / Resend (email) or Twilio / MSG91 (SMS) in production
+	if (process.env.NODE_ENV !== "production") {
+		console.log(`[SceneQ OTP] (${purpose}) ${identifier} -> ${otp}`);
+	}
+}
+
+async function issueOtp(identifier, purpose) {
+	const normalized = identifier.trim().toLowerCase();
+	const now = new Date();
+
+	// Enforce 60-second resend cooldown per (identifier, purpose)
+	const [latest] = await db
+		.select()
+		.from(otpTokens)
+		.where(
+			and(
+				eq(otpTokens.identifier, normalized),
+				eq(otpTokens.purpose, purpose),
+				isNull(otpTokens.consumedAt),
+			),
+		)
+		.orderBy(desc(otpTokens.createdAt))
+		.limit(1);
+
+	if (latest) {
+		const elapsed = now.getTime() - new Date(latest.lastSentAt).getTime();
+		if (elapsed < RESEND_COOLDOWN_MS) {
+			const waitSeconds = Math.ceil((RESEND_COOLDOWN_MS - elapsed) / 1000);
+			throw new AppError(
+				`Please wait ${waitSeconds}s before requesting another OTP.`,
+				429,
+			);
+		}
+
+		// Invalidate previous unconsumed OTPs for this flow
+		await db
+			.update(otpTokens)
+			.set({ consumedAt: now })
+			.where(
+				and(
+					eq(otpTokens.identifier, normalized),
+					eq(otpTokens.purpose, purpose),
+					isNull(otpTokens.consumedAt),
+				),
+			);
+	}
+
+	// Generate and store hashed OTP
+	const otp = generateOtp(6);
+	const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
+
+	await db.insert(otpTokens).values({
+		identifier: normalized,
+		purpose,
+		otpHash: hashOtp(otp),
+		attempts: 0,
+		lastSentAt: now,
+		expiresAt,
+	});
+
+	await sendOtpNotification({ identifier: normalized, otp, purpose });
+	return { expiresAt };
+}
+
+export async function signup({ name, email, phone, password }) {
+	const normalizedEmail = email.trim().toLowerCase();
+	const normalizedPhone = phone?.trim() || null;
+
+	const conditions = [eq(users.email, normalizedEmail)];
+	if (normalizedPhone) conditions.push(eq(users.phone, normalizedPhone));
+
+	const [existing] = await db
+		.select()
+		.from(users)
+		.where(or(...conditions))
+		.limit(1);
+
+	if (existing && existing.isVerified) {
+		throw new AppError(
+			"An account with this email or phone already exists.",
+			409,
+		);
+	}
+
+	const passwordHash = await bcrypt.hash(password, 12);
+
+	let user;
+	if (existing && !existing.isVerified) {
+		const [updated] = await db
+			.update(users)
+			.set({
+				name: name.trim(),
+				email: normalizedEmail,
+				phone: normalizedPhone,
+				passwordHash,
+				updatedAt: new Date(),
+			})
+			.where(eq(users.id, existing.id))
+			.returning();
+		user = updated;
+	} else {
+		const [created] = await db
+			.insert(users)
+			.values({
+				name: name.trim(),
+				email: normalizedEmail,
+				phone: normalizedPhone,
+				passwordHash,
+				role: ROLES.USER,
+				isVerified: false,
+			})
+			.returning();
+		user = created;
+	}
+
+	const { expiresAt } = await issueOtp(normalizedEmail, "SIGNUP");
+
+	return {
+		message: "Signup initiated. Please verify the OTP sent to your email.",
+		identifier: normalizedEmail,
+		expiresAt,
+		user: sanitizeUser(user),
+	};
+}
+
+export async function login({ email, password }) {
+	const normalizedEmail = email.trim().toLowerCase();
+
+	const [user] = await db
+		.select()
+		.from(users)
+		.where(eq(users.email, normalizedEmail))
+		.limit(1);
+
+	if (!user || !user.passwordHash) {
+		throw new AppError("Invalid email or password.", 401);
+	}
+
+	if (!user.isActive) {
+		throw new AppError("Your account has been deactivated.", 403);
+	}
+
+	const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+	if (!isPasswordValid) {
+		throw new AppError("Invalid email or password.", 401);
+	}
+
+	const purpose = user.isVerified ? "LOGIN" : "SIGNUP";
+	const { expiresAt } = await issueOtp(normalizedEmail, purpose);
+
+	return {
+		message: "OTP sent. Please verify to complete login.",
+		identifier: normalizedEmail,
+		purpose,
+		expiresAt,
+	};
+}
+
+export async function verifyOtp({ identifier, purpose, otp }) {
+	const normalized = identifier.trim().toLowerCase();
+	const now = new Date();
+
+	const [record] = await db
+		.select()
+		.from(otpTokens)
+		.where(
+			and(
+				eq(otpTokens.identifier, normalized),
+				eq(otpTokens.purpose, purpose),
+				isNull(otpTokens.consumedAt),
+			),
+		)
+		.orderBy(desc(otpTokens.createdAt))
+		.limit(1);
+
+	if (!record) {
+		throw new AppError("No active OTP found. Please request a new one.", 400);
+	}
+
+	if (new Date(record.expiresAt) < now) {
+		await db
+			.update(otpTokens)
+			.set({ consumedAt: now })
+			.where(eq(otpTokens.id, record.id));
+		throw new AppError("OTP has expired. Please request a new one.", 400);
+	}
+
+	if (record.attempts >= MAX_OTP_ATTEMPTS) {
+		await db
+			.update(otpTokens)
+			.set({ consumedAt: now })
+			.where(eq(otpTokens.id, record.id));
+		throw new AppError(
+			"Maximum OTP attempts exceeded. Request a new OTP.",
+			429,
+		);
+	}
+
+	if (hashOtp(otp.trim()) !== record.otpHash) {
+		await db
+			.update(otpTokens)
+			.set({ attempts: sql`${otpTokens.attempts} + 1` })
+			.where(eq(otpTokens.id, record.id));
+		throw new AppError("Invalid OTP.", 400);
+	}
+
+	await db
+		.update(otpTokens)
+		.set({ consumedAt: now })
+		.where(eq(otpTokens.id, record.id));
+
+	const [user] = await db
+		.select()
+		.from(users)
+		.where(or(eq(users.email, normalized), eq(users.phone, normalized)))
+		.limit(1);
+
+	if (!user) {
+		throw new AppError("User not found.", 404);
+	}
+
+	let finalUser = user;
+	if (!user.isVerified) {
+		const [verifiedUser] = await db
+			.update(users)
+			.set({ isVerified: true, updatedAt: now })
+			.where(eq(users.id, user.id))
+			.returning();
+		finalUser = verifiedUser;
+	}
+
+	const accessToken = signAccessToken(finalUser);
+
+	return {
+		message: "OTP verified successfully.",
+		accessToken,
+		user: sanitizeUser(finalUser),
+	};
+}
+
+export async function resendOtp({ identifier, purpose }) {
+	const normalized = identifier.trim().toLowerCase();
+
+	const [user] = await db
+		.select()
+		.from(users)
+		.where(or(eq(users.email, normalized), eq(users.phone, normalized)))
+		.limit(1);
+
+	if (!user) {
+		throw new AppError("No account found for this email or phone.", 404);
+	}
+
+	if (purpose === "SIGNUP" && user.isVerified) {
+		throw new AppError("Account is already verified. Please log in.", 400);
+	}
+
+	const { expiresAt } = await issueOtp(normalized, purpose);
+
+	return {
+		message: "A new OTP has been sent.",
+		identifier: normalized,
+		purpose,
+		expiresAt,
+	};
+}
