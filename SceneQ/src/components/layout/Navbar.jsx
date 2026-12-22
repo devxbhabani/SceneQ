@@ -3,11 +3,17 @@ import {
 	BrandLogo,
 	ChevronDownIcon,
 	CloseIcon,
+	LoginIcon,
+	LogoutIcon,
 	MapPinIcon,
 	SearchIcon,
 	TicketIcon,
+	UserIcon,
+	UserPlusIcon,
 } from "../ui/Icons";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { useState } from "react";
 
 const NAV_LINKS = [
 	{ id: "movies", label: "Movies" },
@@ -24,13 +30,37 @@ export default function Navbar({
 	onSearchChange,
 	activeCategory,
 	onSelectCategory,
-	passesCount,
-	onOpenPasses,
+	// passesCount,
+	// onOpenPasses,
 	onOpenListShow,
 }) {
 	const searchInputRef = useRef(null);
 	const navigate = useNavigate();
 	const location = useLocation();
+	const { user, handleLogout } = useAuth();
+	const [isOpen, setIsOpen] = useState(false);
+	const dropdownRef = useRef(null);
+
+	useEffect(() => {
+		if (!isOpen) return;
+
+		const handleClickOutside = (e) => {
+			if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+				setIsOpen(false);
+			}
+		};
+
+		const handleEscape = (e) => {
+			if (e.key === "Escape") setIsOpen(false);
+		};
+
+		document.addEventListener("mousedown", handleClickOutside);
+		document.addEventListener("keydown", handleEscape);
+		return () => {
+			document.removeEventListener("mousedown", handleClickOutside);
+			document.removeEventListener("keydown", handleEscape);
+		};
+	});
 
 	useEffect(() => {
 		const handleKeyDown = (e) => {
@@ -154,7 +184,7 @@ export default function Navbar({
 						List Your Show
 					</button>
 
-					<button
+					{/* <button
 						type="button"
 						onClick={onOpenPasses}
 						className="relative inline-flex items-center gap-2 rounded-full bg-[#DF1827] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-[#DF1827]/25 transition hover:bg-[#c51422] sm:px-4 sm:py-2 sm:text-sm cursor-pointer"
@@ -166,7 +196,73 @@ export default function Navbar({
 								{passesCount}
 							</span>
 						)}
-					</button>
+					</button> */}
+					<div ref={dropdownRef} className="relative">
+						<button
+							type="button"
+							onClick={() => setIsOpen((prev) => !prev)}
+							aria-label="Account menu"
+							aria-expanded={isOpen}
+							className="relative inline-flex items-center gap-2 rounded-full bg-[#DF1827] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-[#DF1827]/25 transition hover:bg-[#c51422] sm:px-4 sm:py-2 sm:text-sm cursor-pointer"
+						>
+							<UserIcon className="h-4 w-4" />
+						</button>
+
+						{isOpen && (
+							<div className="absolute right-0 top-full z-50 mt-2 min-w-44 overflow-hidden rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+								{user ? (
+									<>
+										<Link
+											to="/profile"
+											onClick={() => setIsOpen(false)}
+											className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-rose-50 hover:text-[#DF1827]"
+										>
+											<UserIcon className="h-4 w-4" />
+											<span>Profile</span>
+										</Link>
+										<Link
+											to="/MyPasses"
+											onClick={() => setIsOpen(false)}
+											className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-rose-50 hover:text-[#DF1827]"
+										>
+											<TicketIcon className="h-4 w-4" />
+											<span>My Passes</span>
+										</Link>
+										<button
+											type="button"
+											onClick={() => {
+												setIsOpen(false);
+												handleLogout();
+											}}
+											className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[#DF1827] transition hover:bg-[#DF1827] hover:text-white cursor-pointer"
+										>
+											<LogoutIcon className="h-4 w-4" />
+											<span>LogOut</span>
+										</button>
+									</>
+								) : (
+									<>
+										<Link
+											to="/login"
+											onClick={() => setIsOpen(false)}
+											className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-rose-50 hover:text-[#DF1827]"
+										>
+											<LoginIcon className="h-4 w-4" />
+											<span>LogIn</span>
+										</Link>
+										<Link
+											to="/signup"
+											onClick={() => setIsOpen(false)}
+											className="mt-1 flex items-center gap-2.5 rounded-xl bg-[#DF1827] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#c51422]"
+										>
+											<UserPlusIcon className="h-4 w-4" />
+											<span>SignIn</span>
+										</Link>
+									</>
+								)}
+							</div>
+						)}
+					</div>
 				</div>
 			</div>
 
