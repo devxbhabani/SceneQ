@@ -22,3 +22,15 @@ export const signup = withAuthHandler(authService.signup, 201);
 export const login = withAuthHandler(authService.login, 200);
 export const verifyOtp = withAuthHandler(authService.verifyOtp, 200);
 export const resendOtp = withAuthHandler(authService.resendOtp, 200);
+
+export async function oauthSync(req, res) {
+	try {
+		const data = await authService.oauthSync(req.headers.authorization);
+		return res.status(200).json({ status: "success", ...data });
+	} catch (error) {
+		return res.status(error.statusCode || 500).json({
+			status: "error",
+			message: error.message || "OAuth sync failed",
+		});
+	}
+}

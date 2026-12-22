@@ -7,6 +7,7 @@ import { users } from "../models/userSchema.js";
 import { signAccessToken } from "../utills/jwt.js";
 import { generateOtp, hashOtp } from "../utills/otp.js";
 import { sendOtpEmail } from "./mailServices.js";
+import { createClerkClient, verifyToken } from "@clerk/backend";
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -302,5 +303,82 @@ export async function resendOtp({ identifier, purpose }) {
 		identifier: normalized,
 		purpose,
 		expiresAt,
+	};
+}
+
+// OAUTH sync
+
+const clerkClient = createClerkClient({
+	secretKey: process.env.CLERK_SECRET_KEY,
+});
+
+export async function oauthSync(bearerHeader) {
+	const token = bearerHeader?.startsWith("Bearer ")
+		? bearerHeader.slice(7).trim()
+		: null;
+
+	if (!token) throw new AppError("Missing Clerk authorization token.", 401);
+
+	let payload;
+	try {
+		payload = await verifyToken(token, {
+			secretKey: process.env.CLERK_SECRET_KEY,
+		});
+	} catch {
+		throw new AppError("Invalid or expired Clerk token.", 401);
+	}
+
+	const clerkUser = await clerkClient.users.getUser(payload.sub);
+	const primaryEmail =
+		clerkUser.emailAddresses.find(
+			(e) => e.id === clerkUser.primaryEmailAddressId,
+		)?.emailAddress || clerkUser.emailAddresses[0]?.emailAddress;
+
+	if (!primaryEmail) {
+		throw new AppError("Google account has no verified email.", 400);
+	}
+
+	const normalizedEmail = primaryEmail.trim().toLowerCase();
+	const fullName =
+		[clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") ||
+		normalizedEmail.split("@")[0];
+
+	let [user] = await db
+		.select()
+		.from(users)
+		.where(eq(users.email, normalizedEmail))
+		.limit(1);
+
+	if (!user) {
+		const [created] = await db
+			.insert(users)
+			.values({
+				name: fullName,
+				email: normalizedEmail,
+				profilePicture: clerkUser.imageUrl || null,
+				role: ROLES.USER,
+				isVerified: true,
+			})
+			.returning();
+		user = created;
+	} else if (
+		!user.isVerified ||
+		(!user.profilePicture && clerkUser.imageUrl)
+	) {
+		const [updated] = await db
+			.update(users)
+			.set({
+				isVerified: true,
+				profilePicture: user.profilePicture || clerkUser.imageUrl || null,
+				updatedAt: new Date(),
+			})
+			.where(eq(users.id, user.id))
+			.returning();
+		user = updated;
+	}
+
+	return {
+		accessToken: signAccessToken(user),
+		user: sanitizeUser(user),
 	};
 }

@@ -4,6 +4,7 @@ import {
 	resendOtp,
 	signup,
 	verifyOtp,
+	oauthSync,
 } from "../controllers/authController.js";
 import {
 	authLimiter,
@@ -22,7 +23,18 @@ const router = express.Router();
 
 router.post("/signup", authLimiter, validate(signupSchema), signup);
 router.post("/login", authLimiter, validate(loginSchema), login);
-router.post("/verify-otp", verifyOtpLimiter, validate(verifyOtpSchema), verifyOtp);
-router.post("/resend-otp", resendOtpLimiter, validate(resendOtpSchema), resendOtp);
+router.post(
+	"/verify-otp",
+	verifyOtpLimiter,
+	validate(verifyOtpSchema),
+	verifyOtp,
+);
+router.post(
+	"/resend-otp",
+	resendOtpLimiter,
+	validate(resendOtpSchema),
+	resendOtp,
+);
+router.post("/oauth-sync", authLimiter, oauthSync);
 
 export default router;
