@@ -22,13 +22,13 @@ export default function ListShowModal({ onClose }) {
 			onClick={onClose}
 		>
 			<div
-				className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl"
+				className="w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-5 shadow-2xl"
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-2">
-						<SparklesIcon className="h-5 w-5 text-[#DF1827]" />
-						<h2 className="font-display text-xl font-bold text-zinc-900">
+						<SparklesIcon className="h-4 w-4 text-[#DF1827]" />
+						<h2 className="font-display text-lg font-bold text-zinc-900">
 							Host on SceneQ
 						</h2>
 					</div>
@@ -78,7 +78,7 @@ export default function ListShowModal({ onClose }) {
 								value={title}
 								onChange={(e) => setTitle(e.target.value)}
 								placeholder="e.g. Midnight Acoustic Sessions"
-								className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-[#DF1827] focus:bg-white focus:outline-none"
+								className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#DF1827] focus:bg-white focus:outline-none"
 							/>
 						</div>
 						<div className="grid grid-cols-2 gap-3">
@@ -116,7 +116,7 @@ export default function ListShowModal({ onClose }) {
 						</div>
 						<button
 							type="submit"
-							className="w-full rounded-full bg-[#DF1827] py-3 text-sm font-bold text-white shadow-md shadow-[#DF1827]/20 transition hover:bg-[#c51422]"
+							className="w-full rounded-full bg-[#DF1827] py-2.5 text-xs font-bold text-white shadow-md shadow-[#DF1827]/20 transition hover:bg-[#c51422]"
 						>
 							Request Onboarding
 						</button>

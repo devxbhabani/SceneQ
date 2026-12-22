@@ -13,15 +13,15 @@ export default function CityModal({
 			onClick={onClose}
 		>
 			<div
-				className="w-full max-w-lg overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl"
+				className="w-full max-w-md overflow-hidden rounded-3xl border border-zinc-200 bg-white p-5 shadow-2xl"
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="flex items-center justify-between">
 					<div>
-						<h2 className="font-display text-xl font-bold text-zinc-900">
+						<h2 className="font-display text-lg font-bold text-zinc-900">
 							Choose Your City
 						</h2>
-						<p className="mt-1 text-xs text-zinc-500">
+						<p className="mt-0.5 text-[11px] text-zinc-500">
 							Discover movies, concerts, and live scenes near you.
 						</p>
 					</div>
@@ -63,7 +63,7 @@ export default function CityModal({
 										<MapPinIcon className="h-4 w-4" />
 									</div>
 									<div>
-										<div className="text-sm font-bold">
+										<div className="text-xs font-bold">
 											{city.name}
 										</div>
 										<div className="text-[11px] text-zinc-500">

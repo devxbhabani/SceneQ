@@ -33,6 +33,7 @@ export default function Navbar({
 	// passesCount,
 	// onOpenPasses,
 	onOpenListShow,
+	onOpenAuth,
 }) {
 	const searchInputRef = useRef(null);
 	const navigate = useNavigate();
@@ -60,7 +61,7 @@ export default function Navbar({
 			document.removeEventListener("mousedown", handleClickOutside);
 			document.removeEventListener("keydown", handleEscape);
 		};
-	});
+	}, [isOpen]);
 
 	useEffect(() => {
 		const handleKeyDown = (e) => {
@@ -242,22 +243,28 @@ export default function Navbar({
 									</>
 								) : (
 									<>
-										<Link
-											to="/login"
-											onClick={() => setIsOpen(false)}
-											className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-rose-50 hover:text-[#DF1827]"
+										<button
+											type="button"
+											onClick={() => {
+												setIsOpen(false);
+												onOpenAuth("login");
+											}}
+											className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-rose-50 hover:text-[#DF1827] cursor-pointer"
 										>
 											<LoginIcon className="h-4 w-4" />
 											<span>LogIn</span>
-										</Link>
-										<Link
-											to="/signup"
-											onClick={() => setIsOpen(false)}
-											className="mt-1 flex items-center gap-2.5 rounded-xl bg-[#DF1827] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#c51422]"
+										</button>
+										<button
+											type="button"
+											onClick={() => {
+												setIsOpen(false);
+												onOpenAuth("signup");
+											}}
+											className="mt-1 flex w-full items-center gap-2.5 rounded-xl bg-[#DF1827] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#c51422] cursor-pointer"
 										>
 											<UserPlusIcon className="h-4 w-4" />
 											<span>SignIn</span>
-										</Link>
+										</button>
 									</>
 								)}
 							</div>

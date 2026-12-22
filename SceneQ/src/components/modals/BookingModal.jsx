@@ -89,7 +89,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 			onClick={onClose}
 		>
 			<div
-				className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white shadow-2xl no-scrollbar"
+				className="relative max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white shadow-2xl no-scrollbar"
 				onClick={(e) => e.stopPropagation()}
 			>
 				{/* Top Close */}
@@ -112,10 +112,10 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 							<span className="mt-4 text-xs font-bold tracking-widest text-emerald-600 uppercase">
 								Instant Entry Confirmed
 							</span>
-							<h2 className="font-display mt-1 text-2xl font-bold text-zinc-900">
+							<h2 className="font-display mt-1 text-xl font-bold text-zinc-900">
 								You&apos;re on the list!
 							</h2>
-							<p className="mt-1 text-sm text-zinc-500">
+							<p className="mt-1 text-xs text-zinc-500">
 								Show this SceneQ pass at the venue gate—no paper
 								printouts, no queue.
 							</p>
@@ -176,7 +176,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 							<button
 								type="button"
 								onClick={onClose}
-								className="w-full rounded-full bg-[#DF1827] py-3 text-sm font-bold text-white shadow-md shadow-[#DF1827]/20 transition hover:bg-[#c51422] sm:w-auto sm:px-8"
+								className="w-full rounded-full bg-[#DF1827] py-2.5 text-xs font-bold text-white shadow-md shadow-[#DF1827]/20 transition hover:bg-[#c51422] sm:w-auto sm:px-8"
 							>
 								Done
 							</button>
@@ -205,7 +205,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 										• {show.duration}
 									</span>
 								</div>
-								<h2 className="font-display mt-1.5 text-xl font-bold text-zinc-900 sm:text-2xl">
+								<h2 className="font-display mt-1.5 text-lg font-bold text-zinc-900 sm:text-xl">
 									{show.title}
 								</h2>
 								<p className="mt-1 text-xs font-medium text-zinc-500">
@@ -273,7 +273,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 												}`}
 											>
 												<div>
-													<div className="text-sm font-bold text-zinc-900">
+													<div className="text-xs font-bold text-zinc-900">
 														{st.venue}
 													</div>
 													<div className="text-[11px] text-zinc-500">
@@ -387,7 +387,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 											? `${selectedSeats.length} seat${selectedSeats.length > 1 ? "s" : ""} (${selectedSeats.join(", ")}) • Incl. ₹${pricing.fee} fee`
 											: "Select at least 1 seat to continue"}
 									</div>
-									<div className="font-display mt-0.5 text-xl font-bold text-zinc-900">
+									<div className="font-display mt-0.5 text-lg font-bold text-zinc-900">
 										₹{pricing.total.toLocaleString("en-IN")}
 									</div>
 								</div>
@@ -396,7 +396,7 @@ export default function BookingModal({ show, onClose, onConfirmBooking }) {
 									type="button"
 									disabled={selectedSeats.length === 0}
 									onClick={handleConfirm}
-									className="rounded-full bg-[#DF1827] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#DF1827]/25 transition hover:bg-[#c51422] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-500 disabled:shadow-none"
+									className="rounded-full bg-[#DF1827] px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-[#DF1827]/25 transition hover:bg-[#c51422] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-500 disabled:shadow-none"
 								>
 									Confirm &amp; Get Pass
 								</button>

@@ -1,8 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { AuthContext } from "./contexts";
 import { useContext } from "react";
+import { useClerk } from "@clerk/react";
 
 export function AuthProvider({ children }) {
+	const { signOut } = useClerk();
+
 	const [user, setUser] = useState(() => {
 		try {
 			const saved = localStorage.getItem("sceneq_user");
@@ -11,8 +14,9 @@ export function AuthProvider({ children }) {
 			console.error(e);
 		}
 	});
+
 	const [token, setToken] = useState(() => {
-		localStorage.getItem("sceneq_token");
+		return localStorage.getItem("sceneq_token");
 	});
 
 	const handleLoginSuccess = (userData, userToken) => {
@@ -22,12 +26,16 @@ export function AuthProvider({ children }) {
 		localStorage.setItem("sceneq_token", userToken);
 	};
 
-	const handleLogout = () => {
+	const handleLogout = useCallback(async () => {
 		setUser(null);
 		setToken(null);
 		localStorage.removeItem("sceneq_user");
 		localStorage.removeItem("sceneq_token");
-	};
+		try {
+			await signOut();
+			//eslint-disable-next-line
+		} catch {}
+	}, [signOut]);
 
 	return (
 		<AuthContext.Provider

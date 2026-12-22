@@ -8,19 +8,19 @@ export default function PassesModal({ passes, onClose }) {
 			onClick={onClose}
 		>
 			<div
-				className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl"
+				className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-5 shadow-2xl"
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-2.5">
-						<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-[#DF1827]">
-							<TicketIcon className="h-5 w-5" />
+						<div className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-[#DF1827]">
+							<TicketIcon className="h-4 w-4" />
 						</div>
 						<div>
-							<h2 className="font-display text-xl font-bold text-zinc-900">
+							<h2 className="font-display text-lg font-bold text-zinc-900">
 								My SceneQ Passes
 							</h2>
-							<p className="text-xs text-zinc-500">
+							<p className="text-[11px] text-zinc-500">
 								Instant QR entry for your booked shows
 							</p>
 						</div>
@@ -38,7 +38,7 @@ export default function PassesModal({ passes, onClose }) {
 				{passes.length === 0 ? (
 					<div className="mt-8 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-6 py-10 text-center">
 						<TicketIcon className="mx-auto h-8 w-8 text-zinc-400" />
-						<h3 className="font-display mt-3 text-base font-bold text-zinc-900">
+						<h3 className="font-display mt-3 text-sm font-bold text-zinc-900">
 							No passes booked yet
 						</h3>
 						<p className="mt-1 text-xs text-zinc-500">
@@ -63,10 +63,10 @@ export default function PassesModal({ passes, onClose }) {
 										<div className="text-[11px] font-bold text-[#DF1827]">
 											{ticket.bookingId}
 										</div>
-										<div className="font-display text-sm font-bold text-zinc-900">
+										<div className="font-display text-xs font-bold text-zinc-900">
 											{ticket.showTitle}
 										</div>
-										<div className="text-xs text-zinc-600">
+										<div className="text-[11px] text-zinc-600">
 											{ticket.venue}
 										</div>
 										<div className="mt-0.5 text-[11px] font-semibold text-zinc-700">
