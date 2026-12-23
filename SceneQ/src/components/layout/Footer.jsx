@@ -1,5 +1,6 @@
 import React from "react";
-import { CATEGORIES, CITIES } from "../../data/shows";
+import { CATEGORIES } from "../../data/shows";
+import { CITIES } from "../../data/cities";
 import { BrandLogo } from "../ui/Icons";
 import { useNavigate, useLocation } from "react-router-dom";
 

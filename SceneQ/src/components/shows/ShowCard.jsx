@@ -87,7 +87,7 @@ export default function ShowCard({ show, onSelect }) {
 							e.stopPropagation();
 							onSelect(show);
 						}}
-						className="rounded-full bg-rose-50 px-4 py-1.5 text-xs font-bold text-[#DF1827] transition group-hover:bg-[#DF1827] group-hover:text-white group-hover:shadow-md group-hover:shadow-[#DF1827]/25"
+						className="rounded-full bg-rose-50 px-4 py-1.5 text-xs font-bold text-[#DF1827] transition  cursor-pointer group-hover:bg-[#DF1827] group-hover:text-white group-hover:shadow-md group-hover:shadow-[#DF1827]/25"
 					>
 						Book
 					</button>

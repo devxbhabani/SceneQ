@@ -90,7 +90,7 @@ export default function Home({
 										key={cat.id}
 										type="button"
 										onClick={() => setActiveCategory(cat.id)}
-										className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+										className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer sm:text-sm ${
 											active
 												? "bg-[#DF1827] text-white shadow-md shadow-[#DF1827]/20"
 												: "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-[#DF1827]/40 hover:bg-rose-50/50 hover:text-[#DF1827]"
@@ -115,7 +115,7 @@ export default function Home({
 										onClick={() =>
 											setQuickFilter(active ? null : filter.id)
 										}
-										className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+										className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
 											active
 												? "border-[#DF1827] bg-rose-50 text-[#DF1827]"
 												: "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900"
@@ -141,7 +141,7 @@ export default function Home({
 								<button
 									type="button"
 									onClick={resetFilters}
-									className="font-bold text-[#DF1827] hover:underline"
+									className="font-bold text-[#DF1827] hover:underline cursor-pointer"
 								>
 									Reset
 								</button>
@@ -298,7 +298,7 @@ export default function Home({
 											<button
 												type="button"
 												onClick={() => toggleNotify(drop.id)}
-												className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition ${
+												className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition cursor-pointer ${
 													notified
 														? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-300"
 														: "border border-rose-200 bg-rose-50/70 text-[#DF1827] hover:bg-[#DF1827] hover:text-white"

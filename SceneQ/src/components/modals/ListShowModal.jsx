@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { submitPartnerShow } from "../../api/showsApi";
-import { CITIES } from "../../data/shows";
+import { CITIES } from "../../data/cities";
 import { CheckIcon, CloseIcon, SparklesIcon } from "../ui/Icons";
 
 export default function ListShowModal({ onClose }) {
