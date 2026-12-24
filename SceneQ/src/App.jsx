@@ -13,7 +13,7 @@ import PassesModal from "./components/modals/PassesModal";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CityProvider } from "./context/CityContext";
 import { PassesProvider } from "./context/PassesContext";
-import { SHOWS } from "./data/shows";
+// import { SHOWS } from "./data/shows";
 import { useCity } from "./hooks/useCity";
 import { usePasses } from "./hooks/usePasses";
 import { useShowsFilter } from "./hooks/useShowsFilter";
@@ -27,6 +27,7 @@ import {
 import LogIn from "./components/modals/Login";
 import SignUp from "./components/modals/SignUp";
 import { syncOAuthUser } from "./api/authApi";
+import { fetchShows } from "./api/showsApi";
 
 function SSOCallbackHandler() {
 	const navigate = useNavigate();
@@ -54,6 +55,23 @@ function SSOCallbackHandler() {
 function AppShell() {
 	const { isSignedIn, getToken } = useClerkAuth();
 	const { user, handleLoginSuccess } = useAuth();
+	const [shows, setShows] = useState([]);
+	const [showsLoading, setShowsLoading] = useState(true);
+
+	useEffect(() => {
+		let cancelled = false;
+		(async () => {
+			try {
+				const data = await fetchShows();
+				if (!cancelled) setShows(data);
+			} finally {
+				if (!cancelled) setShowsLoading(false);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, []);
 
 	useEffect(() => {
 		if (
@@ -77,7 +95,7 @@ function AppShell() {
 		setSearchQuery,
 		filteredShows,
 		resetFilters,
-	} = useShowsFilter(SHOWS, selectedCity.id);
+	} = useShowsFilter(shows, selectedCity.id);
 
 	const [cityModalOpen, setCityModalOpen] = useState(false);
 	const [passesModalOpen, setPassesModalOpen] = useState(false);
@@ -123,6 +141,8 @@ function AppShell() {
 					path="/"
 					element={
 						<Home
+							shows={shows}
+							showsLoading={showsLoading}
 							activeCategory={activeCategory}
 							setActiveCategory={setActiveCategory}
 							quickFilter={quickFilter}
@@ -173,6 +193,7 @@ function AppShell() {
 
 			{cityModalOpen && (
 				<CityModal
+					shows={shows}
 					cities={cities}
 					selectedCity={selectedCity}
 					onSelectCity={setSelectedCity}

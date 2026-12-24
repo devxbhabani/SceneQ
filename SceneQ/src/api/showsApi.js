@@ -1,10 +1,10 @@
 import { SHOWS } from "../data/shows";
 import { CITIES } from "../data/cities";
 
-const API_BASE = "/api";
+import { API_BASE_URL } from "../utils/constants";
 
 async function request(path, options = {}) {
-	const response = await fetch(`${API_BASE}${path}`, {
+	const response = await fetch(`${API_BASE_URL}${path}`, {
 		headers: {
 			"Content-Type": "application/json",
 			...(options.headers || {}),
@@ -21,7 +21,8 @@ async function request(path, options = {}) {
 
 export async function fetchCities() {
 	try {
-		return await request("/cities");
+		const data = await request("/cities");
+		return Array.isArray(data.cities) ? data.cities : CITIES;
 	} catch {
 		return CITIES;
 	}
@@ -31,10 +32,16 @@ export async function fetchShows(params = {}) {
 	const query = new URLSearchParams(params).toString();
 	const suffix = query ? `?${query}` : "";
 	try {
-		return await request(`/shows${suffix}`);
+		const data = await request(`/shows${suffix}`);
+		return Array.isArray(data.shows) ? data.shows : SHOWS;
 	} catch {
 		return SHOWS;
 	}
+}
+
+export async function fetchShowsById(id) {
+	const data = await request(`/shows/${id}`);
+	return data.shows;
 }
 
 export async function createBooking(payload) {

@@ -18,7 +18,6 @@ import {
 	CURATED_COLLECTIONS,
 	HERO_SPOTLIGHTS,
 	QUICK_FILTERS,
-	SHOWS,
 	UPCOMING_DROPS,
 } from "../data/shows";
 import { useCity } from "../hooks/useCity";
@@ -33,6 +32,8 @@ export default function Home({
 	filteredShows,
 	resetFilters,
 	onOpenCityModal,
+	shows,
+	showsLoading,
 }) {
 	const { selectedCity } = useCity();
 	const { addPass } = usePasses();
@@ -62,7 +63,8 @@ export default function Home({
 				{/* Hero Carousel */}
 				<HeroSpotlight
 					spotlights={HERO_SPOTLIGHTS}
-					shows={SHOWS}
+					shows={shows}
+					showsLoading={showsLoading}
 					onBookShow={(show) => setActiveShow(show)}
 				/>
 

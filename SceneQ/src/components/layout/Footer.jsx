@@ -1,8 +1,9 @@
 import React from "react";
 import { CATEGORIES } from "../../data/shows";
-import { CITIES } from "../../data/cities";
+// import { CITIES } from "../../data/cities";
 import { BrandLogo } from "../ui/Icons";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useCity } from "../../hooks/useCity";
 
 export default function Footer({
 	onSelectCity,
@@ -11,6 +12,7 @@ export default function Footer({
 	onOpenListShow,
 	onOpenPasses,
 }) {
+	const { cities } = useCity();
 	const navigate = useNavigate();
 	const location = useLocation();
 	return (
@@ -43,7 +45,7 @@ export default function Footer({
 							Explore Cities
 						</h4>
 						<ul className="mt-3 space-y-2 text-xs text-[#4B5563]">
-							{CITIES.map((city) => (
+							{cities.map((city) => (
 								<li key={city.id}>
 									<button
 										type="button"

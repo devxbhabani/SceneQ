@@ -48,6 +48,7 @@ function findNearestCityWithShows(latitude, longitude, cities, shows) {
 
 export default function CityModal({
 	cities,
+	shows = SHOWS,
 	selectedCity,
 	onSelectCity,
 	onClose,
@@ -80,7 +81,7 @@ export default function CityModal({
 					latitude,
 					longitude,
 					cityList,
-					SHOWS,
+					shows,
 				);
 				setDetecting(false);
 
