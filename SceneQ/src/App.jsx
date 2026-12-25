@@ -20,7 +20,7 @@ import {
 	HERO_SPOTLIGHTS,
 	QUICK_FILTERS,
 	UPCOMING_DROPS,
-} from "../data/shows";
+} from "../src/data/shows";
 import { useCity } from "./hooks/useCity";
 import { usePasses } from "./hooks/usePasses";
 import { useShowsFilter } from "./hooks/useShowsFilter";
