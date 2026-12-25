@@ -6,15 +6,16 @@ import {
 	quickFilters,
 	upcomingDrops,
 } from "../models/catalogMetaSchema.js";
+import { db } from "../config/db.js";
 
 export async function getCatalogMeta() {
 	const [catRows, filterRows, heroRows, collectionRows, dropRows] =
 		await Promise.all([
 			db
 				.select()
-				.from("categories")
+				.from(categories)
 				.where(eq(categories.isActive, true))
-				.orderBy(asc(categories, sortOrder)),
+				.orderBy(asc(categories.sortOrder)),
 			db
 				.select()
 				.from(quickFilters)
