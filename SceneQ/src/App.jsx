@@ -13,7 +13,14 @@ import PassesModal from "./components/modals/PassesModal";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CityProvider } from "./context/CityContext";
 import { PassesProvider } from "./context/PassesContext";
-// import { SHOWS } from "./data/shows";
+import {
+	// SHOWS,
+	CATEGORIES,
+	CURATED_COLLECTIONS,
+	HERO_SPOTLIGHTS,
+	QUICK_FILTERS,
+	UPCOMING_DROPS,
+} from "../data/shows";
 import { useCity } from "./hooks/useCity";
 import { usePasses } from "./hooks/usePasses";
 import { useShowsFilter } from "./hooks/useShowsFilter";
@@ -27,7 +34,7 @@ import {
 import LogIn from "./components/modals/Login";
 import SignUp from "./components/modals/SignUp";
 import { syncOAuthUser } from "./api/authApi";
-import { fetchShows } from "./api/showsApi";
+import { fetchCatalogMeta, fetchShows } from "./api/showsApi";
 
 function SSOCallbackHandler() {
 	const navigate = useNavigate();
@@ -53,6 +60,13 @@ function SSOCallbackHandler() {
 }
 
 function AppShell() {
+	const [catalogMeta, setCatalogMeta] = useState({
+		categories: CATEGORIES,
+		curatedCollections: CURATED_COLLECTIONS,
+		heroSpotlights: HERO_SPOTLIGHTS,
+		quickFilters: QUICK_FILTERS,
+		upcomingDrops: UPCOMING_DROPS,
+	});
 	const { isSignedIn, getToken } = useClerkAuth();
 	const { user, handleLoginSuccess } = useAuth();
 	const [shows, setShows] = useState([]);
@@ -81,6 +95,17 @@ function AppShell() {
 		) {
 			window.close();
 		}
+	}, []);
+
+	useEffect(() => {
+		let cancelled = false;
+		(async () => {
+			const meta = await fetchCatalogMeta();
+			if (!cancelled) setCatalogMeta(meta);
+		})();
+		return () => {
+			cancelled = true;
+		};
 	}, []);
 
 	const { cities, selectedCity, setSelectedCity } = useCity();
@@ -142,6 +167,7 @@ function AppShell() {
 					element={
 						<Home
 							shows={shows}
+							catalogMeta={catalogMeta}
 							showsLoading={showsLoading}
 							activeCategory={activeCategory}
 							setActiveCategory={setActiveCategory}
@@ -185,6 +211,7 @@ function AppShell() {
 				{/* <Route exact path="/classic" element={<PreviousHome />} /> */}
 			</Routes>
 			<Footer
+				categories={catalogMeta.categories}
 				onSelectCity={setSelectedCity}
 				onSelectCategory={setActiveCategory}
 				onOpenListShow={() => setListShowModalOpen(true)}

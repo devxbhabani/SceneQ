@@ -1,6 +1,4 @@
 import React, { useState } from "react";
-// import { useNavigate } from "react-router-dom";
-// import Footer from "../components/layout/Footer";
 import BookingModal from "../components/modals/BookingModal";
 import HeroSpotlight from "../components/shows/HeroSpotlight";
 import ShowCard from "../components/shows/ShowCard";
@@ -13,13 +11,6 @@ import {
 	SparklesIcon,
 	TicketIcon,
 } from "../components/ui/Icons";
-import {
-	CATEGORIES,
-	CURATED_COLLECTIONS,
-	HERO_SPOTLIGHTS,
-	QUICK_FILTERS,
-	UPCOMING_DROPS,
-} from "../data/shows";
 import { useCity } from "../hooks/useCity";
 import { usePasses } from "../hooks/usePasses";
 
@@ -34,10 +25,18 @@ export default function Home({
 	onOpenCityModal,
 	shows,
 	showsLoading,
+	catalogMeta,
 }) {
 	const { selectedCity } = useCity();
 	const { addPass } = usePasses();
-	// const navigate = useNavigate();
+
+	const {
+		categories,
+		quickFilters,
+		heroSpotlights,
+		curatedCollections,
+		upcomingDrops,
+	} = catalogMeta;
 
 	const [activeShow, setActiveShow] = useState(null);
 	const [notifiedDrops, setNotifiedDrops] = useState([]);
@@ -62,7 +61,7 @@ export default function Home({
 			<main>
 				{/* Hero Carousel */}
 				<HeroSpotlight
-					spotlights={HERO_SPOTLIGHTS}
+					spotlights={heroSpotlights}
 					shows={shows}
 					showsLoading={showsLoading}
 					onBookShow={(show) => setActiveShow(show)}
@@ -85,7 +84,7 @@ export default function Home({
 						</div>
 
 						<div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-							{CATEGORIES.map((cat) => {
+							{categories.map((cat) => {
 								const active = activeCategory === cat.id;
 								return (
 									<button
@@ -108,7 +107,7 @@ export default function Home({
 					{/* Quick Filters Row */}
 					<div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-5">
 						<div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
-							{QUICK_FILTERS.map((filter) => {
+							{quickFilters.map((filter) => {
 								const active = quickFilter === filter.id;
 								return (
 									<button
@@ -209,7 +208,7 @@ export default function Home({
 						</div>
 
 						<div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-							{CURATED_COLLECTIONS.map((col) => (
+							{curatedCollections.map((col) => (
 								<button
 									key={col.id}
 									type="button"
@@ -275,7 +274,7 @@ export default function Home({
 							</div>
 
 							<div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
-								{UPCOMING_DROPS.map((drop) => {
+								{upcomingDrops.map((drop) => {
 									const notified = notifiedDrops.includes(drop.id);
 									return (
 										<div

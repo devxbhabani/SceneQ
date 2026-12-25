@@ -6,6 +6,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useCity } from "../../hooks/useCity";
 
 export default function Footer({
+	categories = CATEGORIES,
 	onSelectCity,
 	onSelectCategory,
 	// onOpenClassicHome,
@@ -71,33 +72,35 @@ export default function Footer({
 							Categories
 						</h4>
 						<ul className="mt-3 space-y-2 text-xs text-[#4B5563]">
-							{CATEGORIES.filter((c) => c.id !== "all").map((cat) => (
-								<li key={cat.id}>
-									<button
-										type="button"
-										onClick={() => {
-											onSelectCategory(cat.id);
-											if (location.pathname !== "/") {
-												navigate("/");
-												setTimeout(() => {
-													document
-														.getElementById("explore-shows")
-														?.scrollIntoView({
-															behavior: "smooth",
-														});
-												}, 60);
-												return;
-											}
-											document
-												.getElementById("explore-shows")
-												?.scrollIntoView({ behavior: "smooth" });
-										}}
-										className="transition hover:text-[#DF1827] cursor-pointer"
-									>
-										{cat.label}
-									</button>
-								</li>
-							))}
+							{categories
+								.filter((c) => c.id !== "all")
+								.map((cat) => (
+									<li key={cat.id}>
+										<button
+											type="button"
+											onClick={() => {
+												onSelectCategory(cat.id);
+												if (location.pathname !== "/") {
+													navigate("/");
+													setTimeout(() => {
+														document
+															.getElementById("explore-shows")
+															?.scrollIntoView({
+																behavior: "smooth",
+															});
+													}, 60);
+													return;
+												}
+												document
+													.getElementById("explore-shows")
+													?.scrollIntoView({ behavior: "smooth" });
+											}}
+											className="transition hover:text-[#DF1827] cursor-pointer"
+										>
+											{cat.label}
+										</button>
+									</li>
+								))}
 						</ul>
 					</div>
 				</div>
