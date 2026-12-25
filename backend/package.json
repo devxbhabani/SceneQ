@@ -8,6 +8,7 @@
 		"dev": "nodemon src/server.js",
 		"db:push": "drizzle-kit push",
 		"db:seed": "node src/scripts/seedShows.js",
+		"db:seed:meta": "node src/scripts/seedCatalogMeta.js",
 		"db:studio": "drizzle-kit studio"
 	},
 	"devDependencies": {
