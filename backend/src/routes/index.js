@@ -3,6 +3,7 @@ import { checkHealth } from "../controllers/healthController.js";
 import authRoutes from "./authRoutes.js";
 import showRoutes from "./showRoutes.js";
 import catalogMetaRoutes from "./catalogMetaRoutes.js";
+import eventRoutes from "./eventRoutes.js";
 
 const router = express.Router();
 
@@ -15,5 +16,7 @@ router.use("/auth", authRoutes);
 router.use("/", showRoutes);
 //catalog
 router.use("/", catalogMetaRoutes);
+//event
+router.use("/events", eventRoutes);
 
 export default router;
