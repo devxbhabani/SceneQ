@@ -10,7 +10,7 @@ const personSchema = new mongoose.Schema(
 		},
 		character: {
 			type: String,
-			enum: ["CUST", "CREW", "ARTIST", "COMEDIAN", "HOST"],
+			enum: ["CAST", "CREW", "ARTIST", "COMEDIAN", "HOST"],
 			default: "CAST",
 		},
 		avatar: { type: String, default: "" },
@@ -24,9 +24,9 @@ const eventDetailsSchema = new mongoose.Schema(
 		showId: { type: String, required: true, unique: true, index: true },
 		tagline: { type: String, default: "" },
 		synopsis: { type: String, default: "" },
-		bannerImage: { trype: String, default: "" },
-		trailerUrl: { trype: String, default: "" },
-		gallaery: { type: [String], default: [] },
+		bannerImage: { type: String, default: "" },
+		trailerUrl: { type: String, default: "" },
+		gallery: { type: [String], default: [] },
 		highlights: { type: [String], default: [] },
 		terms: { type: [String], default: [] },
 		faqs: {

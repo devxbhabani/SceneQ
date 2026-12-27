@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export async function connctMongo() {
+export async function connectMongo() {
 	if (!process.env.MONGO_URI) {
 		console.warn("[Mongo DB] MONGO_URI is missing in env ");
 		return;

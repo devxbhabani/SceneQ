@@ -6,10 +6,10 @@ const reviewSchema = new mongoose.Schema(
 		userId: { type: String, required: true },
 		userName: { type: String, required: true, trim: true },
 		userAvatar: { type: String, default: "" },
-		rating: { type: Number, required: true, min: 1, maz: 5 },
-		title: { type: String, trim: true, maxLength: 120, default: "" },
+		rating: { type: Number, required: true, min: 1, max: 5 },
+		title: { type: String, trim: true, maxlength: 120, default: "" },
 		comment: { type: String, required: true, trim: true, maxlength: 1200 },
-		helpfulcount: { type: Number, default: 0 },
+		helpfulCount: { type: Number, default: 0 },
 	},
 	{ timestamps: true },
 );
