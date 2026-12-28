@@ -10,6 +10,6 @@ export const reviewSchema = z.object({
 	comment: z
 		.string()
 		.trim()
-		.min(3, "Comment must be at least 2 characters")
+		.min(3, "Comment must be at least 3 characters")
 		.max(1000, "Comment too long"),
 });

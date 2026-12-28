@@ -1,5 +1,5 @@
 import * as eventDetailServices from "../services/eventDetailService.js";
-import { getShowById } from "../services/showServices";
+import { getShowById } from "../services/showServices.js";
 
 export async function getEventDetials(req, res) {
 	try {
@@ -15,13 +15,13 @@ export async function getEventDetials(req, res) {
 		if (!data) {
 			return res
 				.status(404)
-				.json({ status: "error", message: "Event nit Found." });
+				.json({ status: "error", message: "Event not Found." });
 		}
 
 		return res.status(200).json({ status: "success", ...data });
 	} catch (error) {
 		return res
-			.status(404)
+			.status(500)
 			.json({ status: "error", message: error.message || "Server Error" });
 	}
 }

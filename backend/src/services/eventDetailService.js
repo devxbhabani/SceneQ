@@ -1,4 +1,3 @@
-import { $ZodNumber } from "zod/v4/core";
 import { EventDetail } from "../models/mongo/eventDetailModel.js";
 import { Review } from "../models/mongo/reviewModel.js";
 import { getShowById } from "./showServices.js";
@@ -74,7 +73,7 @@ export async function addEventReview({
 		{
 			$set: {
 				ratingSummary: {
-					average: stats ? $ZodNumber(stats.average.toFixed(1)) : 0,
+					average: stats ? Number(stats.average.toFixed(1)) : 0,
 					count: stats ? stats.count : 0,
 				},
 			},
@@ -82,5 +81,5 @@ export async function addEventReview({
 		{ upsert: true },
 	);
 
-	return { review, ratingSummary };
+	return { review };
 }

@@ -9,7 +9,7 @@ import { reviewSchema } from "../validators/eventValidator.js";
 
 const router = express.Router();
 
-router.get("/:shoeId/details", getEventDetials);
+router.get("/:showId/details", getEventDetials);
 router.post(
 	"/:showId/reviews",
 	requireAuth,

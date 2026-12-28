@@ -29,13 +29,13 @@ export async function requireAuth(req, res, next) {
 			.where(eq(users.id, payload.sub))
 			.limit(1);
 
-		if (!users || !user.isActive) {
+		if (!user || !user.isActive) {
 			return res
 				.status(401)
-				.json({ status: "error", messsage: "User not found or active" });
+				.json({ status: "error", message: "User not found or active" });
 		}
 
-		res.user = user;
+		req.user = user;
 		next();
 	} catch (error) {
 		return res
