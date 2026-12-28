@@ -35,6 +35,7 @@ import LogIn from "./components/modals/Login";
 import SignUp from "./components/modals/SignUp";
 import { syncOAuthUser } from "./api/authApi";
 import { fetchCatalogMeta, fetchShows } from "./api/showsApi";
+import EventDetails from "./pages/EventDetails";
 
 function SSOCallbackHandler() {
 	const navigate = useNavigate();
@@ -206,6 +207,13 @@ function AppShell() {
 						/>
 					}
 				/> */}
+
+				<Route
+					path="/shows/:id"
+					element={
+						<EventDetails onOpenAuth={(mode) => setAuthModal(mode)} />
+					}
+				/>
 				<Route path="/sso-callback" element={<SSOCallbackHandler />} />
 
 				{/* <Route exact path="/classic" element={<PreviousHome />} /> */}

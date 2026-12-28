@@ -61,7 +61,7 @@ export async function fetchShowsById(id) {
 
 export async function fetchCatalogMeta() {
 	try {
-		const data = await request("/catalog=meta");
+		const data = await request("/catalog-meta");
 		return {
 			categories: Array.isArray(data.categories)
 				? data.categories

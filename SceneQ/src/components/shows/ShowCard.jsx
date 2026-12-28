@@ -1,10 +1,12 @@
 import React from "react";
 import { MapPinIcon, StarIcon } from "../ui/Icons";
+import { useNavigate } from "react-router-dom";
 
 export default function ShowCard({ show, onSelect }) {
+	const navigate = useNavigate();
 	return (
 		<article
-			onClick={() => onSelect(show)}
+			onClick={() => navigate(`/shows/${show.id}`)}
 			className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#DF1827]/45 hover:shadow-xl hover:shadow-rose-950/10"
 		>
 			{/* Poster Container (2:3 aspect ratio) */}
