@@ -1,10 +1,10 @@
 import "./config/env.js";
 import app from "./app.js";
-import { connctMongo } from "./config/mongo.js";
+import { connectMongo } from "./config/mongo.js";
 
 const PORT = process.env.PORT || 5000;
 
-connctMongo()
+connectMongo()
 	.then(() => {
 		app.listen(PORT, () => {
 			console.log(
