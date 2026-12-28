@@ -25,3 +25,38 @@ export async function getEventDetials(req, res) {
 			.json({ status: "error", message: error.message || "Server Error" });
 	}
 }
+
+export async function createReview(req, res) {
+	try {
+		const { showId } = req.params;
+
+		const show = await getShowById(showId);
+		if (!show) {
+			return res
+				.status(404)
+				.json({ status: "error", message: "Event not found." });
+		}
+
+		const { review, ratingSummary } =
+			await eventDetailServices.addEventReview({
+				showId,
+				userId: req.user.id,
+				userName: req.user.name,
+				userAvatar: req.user.profilePicture || "",
+				rating: req.body.rating,
+				title: req.body.title,
+				comment: req.body.comment,
+			});
+
+		return res.status(201).json({
+			status: "success",
+			message: "Review saved successfully.",
+			review,
+			ratingSummary,
+		});
+	} catch (error) {
+		return res
+			.status(500)
+			.json({ status: "error", message: error.message || "Server Error" });
+	}
+}
