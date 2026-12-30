@@ -7,6 +7,7 @@
       "dependencies": {
         "@clerk/backend": "^3.41.0",
         "@neondatabase/serverless": "^1.2.2",
+        "algoliasearch": "^5.68.0",
         "bcryptjs": "^3.0.3",
         "cors": "^2.8.6",
         "crypto": "^1.0.1",
@@ -31,6 +32,34 @@
     },
   },
   "packages": {
+    "@algolia/abtesting": ["@algolia/abtesting@1.34.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-WAYJ70l3zp5G/GOcvQIMcCehLrFmMP6v3D2lbf+Ha28ZfWw/c9CwovW8HHiS3dSdEbTVRwNmkB+ZJzqEvAWkNA=="],
+
+    "@algolia/client-abtesting": ["@algolia/client-abtesting@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-NeqC+pnImECl5G0pJ4K1Ya61ALl5eBbvBnmn4S3QPUJrmY2VRYlTSYQ0oEw7Z/iuaNi14beRVBcabDe8qzZd+A=="],
+
+    "@algolia/client-analytics": ["@algolia/client-analytics@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-LARj4Xpp4yhsVmIeWvCKLnaGQawrid4xrTDtIPk1HV8pmq3R7U4uwaUuTU5awcaUJ0u7vF23RyV3gxn2om5NzQ=="],
+
+    "@algolia/client-common": ["@algolia/client-common@5.68.0", "", {}, "sha512-VtowrtGGnEG4xRQ/qPvNBmBJBNHq4GIHW4nwWBEylcCiiX5bBfy+Mp38DMYcEeCpW146FUPibGhla1UXRTAZkQ=="],
+
+    "@algolia/client-insights": ["@algolia/client-insights@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-0GPZBwC/iWFFYXbE22SzIvUMdwYgN6k4aIGQoF6lLlD+m73TnvTDZPEuwgdqsFkAMN+e/3vNsZeuRzGarjHq8Q=="],
+
+    "@algolia/client-personalization": ["@algolia/client-personalization@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-fe1BECr0+jE27mVu24KLsFkF5+WgS2hm1pzyHQiabaSUOiYs7ternWPGFbgnk6e6vND5WJ2LxL8cPPrSCHKvtQ=="],
+
+    "@algolia/client-query-suggestions": ["@algolia/client-query-suggestions@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-tt4YBB9MgqHSfYiID6Baxa51f50iQNG9ryMdAa6BxCMHA4+s3sgi/KVJM5UeEuF1aubtM3XwhB0lY9zPo9kuVw=="],
+
+    "@algolia/client-search": ["@algolia/client-search@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-uJ2kfSIGW2PpWiWpC4qd5n8FUVtWvJRt/GlJD9z3Wz4WLDVA7Xr1wopQgBLDaMRBZZ8jTkrUKj2qbIKEjbsvVA=="],
+
+    "@algolia/ingestion": ["@algolia/ingestion@1.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-xPJ2Mfpix7o7JDE3DqM0b1CSNUsugbzAA3Oh9tuWFAZXdczr1J+7+LQ6rmDMBXDtmcnDJ53OoCC0eTo/uApcug=="],
+
+    "@algolia/monitoring": ["@algolia/monitoring@1.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-W1XpDAzOa7E7qQkFVf0JGLjW1VzMJgT2N30oB1O47jIvS0kbsW9wYrChW2R9HowIPRJolNFKWW+pQRnsw6Kufg=="],
+
+    "@algolia/recommend": ["@algolia/recommend@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-GMDmnPinErpETS1Hfi0/RyM6Cfuh3B+g0VSXV1F5zkVtmML6DVdndIZs3nD8XlSXgsIi4YTu/WCw/Svhw+a6lA=="],
+
+    "@algolia/requester-browser-xhr": ["@algolia/requester-browser-xhr@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0" } }, "sha512-X3OgUn/nE/lI6he139mDN3qhTb/o/NB3y5Iw551h2v89AI9NKuFwMq6PB9SlUtpHxCRY/uHW9cVh02BUxetCig=="],
+
+    "@algolia/requester-fetch": ["@algolia/requester-fetch@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0" } }, "sha512-5unSrtKT4Nm4eYAOhb0LHIjbIxscQcu/bLwuZXHj1zi3tP3PqGDnCeJK1Es6Xpl5awf/j5EZEU5LxP7aXenIVA=="],
+
+    "@algolia/requester-node-http": ["@algolia/requester-node-http@5.68.0", "", { "dependencies": { "@algolia/client-common": "5.68.0" } }, "sha512-snOYQEV3H6J0CRcrIFXwMeDs+KhlCV8zBAW4bcupCE+JpxqaOE6OhGPQP4Q+xUH3sv7Gv5ZfMnJR0bfmmAtgrA=="],
+
     "@clerk/backend": ["@clerk/backend@3.41.0", "", { "dependencies": { "@clerk/shared": "^4.55.0", "standardwebhooks": "^1.0.0" } }, "sha512-sDGzXhdLW5JvB/KgEZNrXwPnfP96ojq0M1xv33xnf0THYnqEjbYrx+paBezLoXm1ABMNMAROmdECypexDk63Yw=="],
 
     "@clerk/shared": ["@clerk/shared@4.55.0", "", { "dependencies": { "@tanstack/query-core": "^5.101.4", "dequal": "2.0.3", "glob-to-regexp": "0.4.1", "js-cookie": "3.0.8" }, "peerDependencies": { "react": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0", "react-dom": "^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0" }, "optionalPeers": ["react", "react-dom"] }, "sha512-cOh2FU5tMyU0eyDArcdfSWJDyvpYzL/JeXcQnarBTDzI1p6QGLcdTEN1l56imR8Hs6Af7JQ7DrAXwGizVIai0g=="],
@@ -150,6 +179,8 @@
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
     "accepts": ["accepts@2.0.0", "", { "dependencies": { "mime-types": "^3.0.0", "negotiator": "^1.0.0" } }, "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng=="],
+
+    "algoliasearch": ["algoliasearch@5.68.0", "", { "dependencies": { "@algolia/abtesting": "1.34.0", "@algolia/client-abtesting": "5.68.0", "@algolia/client-analytics": "5.68.0", "@algolia/client-common": "5.68.0", "@algolia/client-insights": "5.68.0", "@algolia/client-personalization": "5.68.0", "@algolia/client-query-suggestions": "5.68.0", "@algolia/client-search": "5.68.0", "@algolia/ingestion": "1.68.0", "@algolia/monitoring": "1.68.0", "@algolia/recommend": "5.68.0", "@algolia/requester-browser-xhr": "5.68.0", "@algolia/requester-fetch": "5.68.0", "@algolia/requester-node-http": "5.68.0" } }, "sha512-a+yQLFThLYFkd+VWw8q4Itwk0lIKAaKnAstgow2ogWwtOa9JR0qQP4xMD63aln0Mt4TkntveiGZuYR66ycNfzg=="],
 
     "anymatch": ["anymatch@3.1.3", "", { "dependencies": { "normalize-path": "^3.0.0", "picomatch": "^2.0.4" } }, "sha512-KMReFUr0B4t+D+OBkjR3KYqvocp2XaSzO55UcB6mgQMd3KbcE+mWTyvVV7D/zsdEbNnV6acZUutkiHQXvTr1Rw=="],
 

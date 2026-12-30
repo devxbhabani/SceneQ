@@ -10,7 +10,8 @@
 		"db:seed": "node src/scripts/seedShows.js",
 		"db:seed:meta": "node src/scripts/seedCatalogMeta.js",
 		"db:studio": "drizzle-kit studio",
-		"db:seed:mongo": "node src/scripts/seedEventDetails.js"
+		"db:seed:mongo": "node src/scripts/seedEventDetails.js",
+		"db:seed:algolia": "node src/scripts/seedAlgolia.js"
 	},
 	"devDependencies": {
 		"@types/bun": "latest",
@@ -22,6 +23,7 @@
 	"dependencies": {
 		"@clerk/backend": "^3.41.0",
 		"@neondatabase/serverless": "^1.2.2",
+		"algoliasearch": "^5.68.0",
 		"bcryptjs": "^3.0.3",
 		"cors": "^2.8.6",
 		"crypto": "^1.0.1",
