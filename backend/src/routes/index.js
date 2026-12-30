@@ -4,6 +4,7 @@ import authRoutes from "./authRoutes.js";
 import showRoutes from "./showRoutes.js";
 import catalogMetaRoutes from "./catalogMetaRoutes.js";
 import eventRoutes from "./eventRoutes.js";
+import searchRoutes from "./searchRoutes.js";
 
 const router = express.Router();
 
@@ -18,5 +19,7 @@ router.use("/", showRoutes);
 router.use("/", catalogMetaRoutes);
 //event
 router.use("/events", eventRoutes);
+//search
+router.use("/search", searchRoutes);
 
 export default router;
