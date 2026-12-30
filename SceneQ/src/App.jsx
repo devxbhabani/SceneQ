@@ -153,6 +153,7 @@ function AppShell() {
 				onOpenCityModal={() => setCityModalOpen(true)}
 				searchQuery={searchQuery}
 				onSearchChange={setSearchQuery}
+				searchResults={filteredShows}
 				activeCategory={activeCategory}
 				onSelectCategory={setActiveCategory}
 				passesCount={passes.length}

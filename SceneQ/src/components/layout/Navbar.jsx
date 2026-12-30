@@ -28,6 +28,7 @@ export default function Navbar({
 	onOpenCityModal,
 	searchQuery,
 	onSearchChange,
+	searchResults = [],
 	activeCategory,
 	onSelectCategory,
 	// passesCount,
@@ -36,11 +37,113 @@ export default function Navbar({
 	onOpenAuth,
 }) {
 	const searchInputRef = useRef(null);
+	const desktopSearchRef = useRef(null);
+	const mobileSearchRef = useRef(null);
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { user, handleLogout } = useAuth();
 	const [isOpen, setIsOpen] = useState(false);
+	const [searchOpen, setSearchOpen] = useState(false);
 	const dropdownRef = useRef(null);
+
+	useEffect(() => {
+		if (!searchOpen) return;
+
+		const handleClickOutside = (e) => {
+			const inDesktop = desktopSearchRef.current?.contains(e.target);
+			const inMobile = mobileSearchRef.current?.contains(e.target);
+			if (!inDesktop && !inMobile) setSearchOpen(false);
+		};
+
+		const handleEscape = (e) => {
+			if (e.key === "Escape") setSearchOpen(false);
+		};
+
+		document.addEventListener("mousedown", handleClickOutside);
+		document.addEventListener("keydown", handleEscape);
+		return () => {
+			document.removeEventListener("mousedown", handleClickOutside);
+			document.removeEventListener("keydown", handleEscape);
+		};
+	}, [searchOpen]);
+
+	const handleSelectResult = (show) => {
+		setSearchOpen(false);
+		navigate(`/shows/${show.id}`);
+	};
+
+	const handleSearchKeyDown = (e) => {
+		if (e.key === "Enter" && searchQuery.trim()) {
+			setSearchOpen(false);
+			if (location.pathname !== "/") {
+				navigate("/");
+				setTimeout(() => {
+					document
+						.getElementById("explore-shows")
+						?.scrollIntoView({ behavior: "smooth", block: "start" });
+				}, 60);
+			} else {
+				document
+					.getElementById("explore-shows")
+					?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}
+		}
+	};
+
+	const showDropdown = searchOpen && searchQuery.trim().length > 0;
+
+	const renderSearchDropdown = () => {
+		if (!showDropdown) return null;
+		const items = searchResults.slice(0, 6);
+
+		return (
+			<div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl">
+				{items.length > 0 ? (
+					<ul className="max-h-96 divide-y divide-zinc-100 overflow-y-auto py-1">
+						{items.map((show) => (
+							<li key={show.id}>
+								<button
+									type="button"
+									onClick={() => handleSelectResult(show)}
+									className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-rose-50/60"
+								>
+									<img
+										src={show.image}
+										alt={show.title}
+										className="h-12 w-10 shrink-0 rounded-lg object-cover"
+									/>
+									<div className="min-w-0 flex-1">
+										<p className="truncate text-sm font-bold text-zinc-900">
+											{show.title}
+										</p>
+										<p className="truncate text-[11px] text-zinc-500">
+											{show.genre} • {show.venue}
+										</p>
+										{show.artistNames?.length > 0 && (
+											<p className="truncate text-[11px] font-medium text-[#DF1827]">
+												{show.artistNames.slice(0, 2).join(", ")}
+											</p>
+										)}
+									</div>
+									<span className="shrink-0 text-xs font-bold text-zinc-800">
+										₹{Number(show.price).toLocaleString("en-IN")}+
+									</span>
+								</button>
+							</li>
+						))}
+					</ul>
+				) : (
+					<div className="px-4 py-6 text-center text-xs text-zinc-500">
+						No shows found for{" "}
+						<strong className="text-zinc-800">
+							&ldquo;{searchQuery.trim()}&rdquo;
+						</strong>{" "}
+						in {selectedCity.name}.
+					</div>
+				)}
+			</div>
+		);
+	};
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -127,23 +230,34 @@ export default function Navbar({
 				</div>
 
 				{/* Center: Search Bar */}
-				<div className="hidden max-w-md flex-1 md:block">
+				<div
+					ref={desktopSearchRef}
+					className="relative hidden max-w-md flex-1 md:block"
+				>
 					<div className="relative flex items-center">
 						<SearchIcon className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-400" />
 						<input
 							ref={searchInputRef}
 							type="text"
 							value={searchQuery}
-							onChange={(e) => onSearchChange(e.target.value)}
+							onFocus={() => setSearchOpen(true)}
+							onKeyDown={handleSearchKeyDown}
+							onChange={(e) => {
+								onSearchChange(e.target.value);
+								setSearchOpen(true);
+							}}
 							placeholder="Search movies, concerts, comedy, venues..."
 							className="w-full rounded-full border border-zinc-200 bg-zinc-100/80 py-2 pl-10 pr-12 text-sm text-zinc-900 placeholder-zinc-500 transition focus:border-[#DF1827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#DF1827]/15"
 						/>
 						{searchQuery ? (
 							<button
 								type="button"
-								onClick={() => onSearchChange("")}
+								onClick={() => {
+									onSearchChange("");
+									setSearchOpen(false);
+								}}
 								aria-label="Clear search"
-								className="absolute right-3 rounded-full p-1 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800"
+								className="absolute right-3 cursor-pointer rounded-full p-1 text-zinc-400 hover:bg-zinc-200 hover:text-zinc-800"
 							>
 								<CloseIcon className="h-3.5 w-3.5" />
 							</button>
@@ -153,6 +267,7 @@ export default function Navbar({
 							</span>
 						)}
 					</div>
+					{renderSearchDropdown()}
 				</div>
 
 				{/* Right: Quick Links + Passes + CTA */}
@@ -274,27 +389,39 @@ export default function Navbar({
 			</div>
 
 			{/* Mobile Search Row */}
-			<div className="border-t border-zinc-100 px-4 py-2.5 md:hidden">
+			<div
+				ref={mobileSearchRef}
+				className="relative border-t border-zinc-100 px-4 py-2.5 md:hidden"
+			>
 				<div className="relative flex items-center">
 					<SearchIcon className="pointer-events-none absolute left-3.5 h-4 w-4 text-zinc-400" />
 					<input
 						type="text"
 						value={searchQuery}
-						onChange={(e) => onSearchChange(e.target.value)}
+						onFocus={() => setSearchOpen(true)}
+						onKeyDown={handleSearchKeyDown}
+						onChange={(e) => {
+							onSearchChange(e.target.value);
+							setSearchOpen(true);
+						}}
 						placeholder="Search movies, artists, comedy, venues..."
 						className="w-full rounded-full border border-zinc-200 bg-zinc-100/80 py-2 pl-10 pr-9 text-xs text-zinc-900 placeholder-zinc-500 focus:border-[#DF1827] focus:bg-white focus:outline-none"
 					/>
 					{searchQuery && (
 						<button
 							type="button"
-							onClick={() => onSearchChange("")}
+							onClick={() => {
+								onSearchChange("");
+								setSearchOpen(false);
+							}}
 							aria-label="Clear search"
-							className="absolute right-2.5 rounded-full p-1 text-zinc-400 hover:text-zinc-800"
+							className="absolute right-2.5 cursor-pointer rounded-full p-1 text-zinc-400 hover:text-zinc-800"
 						>
 							<CloseIcon className="h-3.5 w-3.5" />
 						</button>
 					)}
 				</div>
+				{renderSearchDropdown()}
 			</div>
 		</header>
 	);

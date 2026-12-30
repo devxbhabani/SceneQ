@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
 	CheckIcon,
 	CloseIcon,
@@ -9,6 +9,7 @@ import {
 
 import { CITIES } from "../../data/cities";
 import { SHOWS } from "../../data/shows";
+import { searchCitiesApi } from "../../api/searchApi";
 
 function getDistance(lat1, lng1, lat2, lng2) {
 	const toRad = (deg) => (deg * Math.PI) / 180;
@@ -62,9 +63,36 @@ export default function CityModal({
 
 	const [cityQuery, setCityQuery] = useState("");
 	const cityList = cities?.length ? cities : CITIES;
-	const filteredCities = cityList.filter((city) =>
-		city.name.toLowerCase().includes(cityQuery.trim().toLowerCase()),
-	);
+
+	const [remoteCities, setRemoteCitites] = useState({ q: "", items: null });
+	const trimmedQuery = cityQuery.trim();
+
+	useEffect(() => {
+		if (!trimmedQuery) return;
+		let cancelled = false;
+
+		const timer = setTimeout(async () => {
+			try {
+				const items = await searchCitiesApi({ q: trimmedQuery });
+				if (!cancelled) setRemoteCitites({ q: trimmedQuery, items });
+			} catch {
+				if (!cancelled) setRemoteCitites({ q: trimmedQuery, items: null });
+			}
+		}, 250);
+
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	}, [trimmedQuery]);
+
+	const filteredCities = !trimmedQuery
+		? cityList
+		: remoteCities.q === trimmedQuery && remoteCities.items
+			? remoteCities.items
+			: cityList.filter((city) =>
+					city.name.toLowerCase().includes(trimmedQuery.toLowerCase()),
+				);
 
 	const handleDetectLocation = () => {
 		setLocationError("");
@@ -75,23 +103,49 @@ export default function CityModal({
 
 		setDetecting(true);
 		navigator.geolocation.getCurrentPosition(
-			(pos) => {
+			async (pos) => {
 				const { latitude, longitude } = pos.coords;
-				const match = findNearestCityWithShows(
-					latitude,
-					longitude,
-					cityList,
-					shows,
-				);
-				setDetecting(false);
+				try {
+					const nearby = await searchCitiesApi({
+						lat: latitude,
+						lng: longitude,
+					});
+					const activeCityIds = new Set(
+						shows.flatMap((show) => show.cities || []),
+					);
+					const match =
+						nearby.find((city) => activeCityIds.has(city.id)) ||
+						nearby[0];
 
-				if (!match) {
-					setLocationError("No cities with active shows found right now.");
-					return;
+					if (!match) {
+						setLocationError(
+							"No cities with active shows found right now.",
+						);
+						return;
+					}
+
+					onSelectCity(match);
+					onClose();
+				} catch {
+					const fallback = findNearestCityWithShows(
+						latitude,
+						longitude,
+						cityList,
+						shows,
+					);
+
+					if (!fallback) {
+						setLocationError(
+							"No cities with active shows found right now.",
+						);
+						return;
+					}
+
+					onSelectCity(fallback.city);
+					onClose();
+				} finally {
+					setDetecting(false);
 				}
-
-				onSelectCity(match.city);
-				onClose();
 			},
 			(err) => {
 				setDetecting(false);
