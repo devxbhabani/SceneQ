@@ -1,16 +1,20 @@
 import bcrypt from "bcryptjs";
-import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { db } from "../config/db.js";
 import { ROLES } from "../constants/roles.js";
-import { otpTokens } from "../models/otpSchema.js";
 import { users } from "../models/userSchema.js";
 import { signAccessToken } from "../utills/jwt.js";
 import { generateOtp, hashOtp } from "../utills/otp.js";
 import { sendOtpEmail } from "./mailServices.js";
 import { createClerkClient, verifyToken } from "@clerk/backend";
+import { redis } from "../config/redis.js";
 
-const OTP_TTL_MS = 5 * 60 * 1000;
-const RESEND_COOLDOWN_MS = 60 * 1000;
+// const OTP_TTL_MS = 5 * 60 * 1000;
+// const RESEND_COOLDOWN_MS = 60 * 1000;
+// const MAX_OTP_ATTEMPTS = 5;
+
+const OTP_TTL_SEC = 5 * 60;
+const RESEND_COOLDOWN_SEC = 60;
 const MAX_OTP_ATTEMPTS = 5;
 
 export class AppError extends Error {
@@ -26,6 +30,15 @@ function sanitizeUser(user) {
 	return safeUser;
 }
 
+function otpKeys(identifier, purpose) {
+	const id = identifier.trim().toLowerCase();
+	return {
+		otpKey: `otp:${purpose}:${id}`,
+		cooldownKey: `otp:cooldown:${purpose}:${id}`,
+		attemptsKey: `otp:attempts:${purpose}:${id}`,
+	};
+}
+
 async function sendOtpNotification({ identifier, otp, purpose }) {
 	// Replace with SMS provider (Twilio / MSG91) when identifier is a phone number
 	if (process.env.NODE_ENV !== "production") {
@@ -37,66 +50,101 @@ async function sendOtpNotification({ identifier, otp, purpose }) {
 }
 
 async function issueOtp(identifier, purpose) {
+	// const normalized = identifier.trim().toLowerCase();
+	// const now = new Date();
+
+	// // Enforce 60-second resend cooldown per (identifier, purpose)
+	// const [latest] = await db
+	// 	.select()
+	// 	.from(otpTokens)
+	// 	.where(
+	// 		and(
+	// 			eq(otpTokens.identifier, normalized),
+	// 			eq(otpTokens.purpose, purpose),
+	// 			isNull(otpTokens.consumedAt),
+	// 		),
+	// 	)
+	// 	.orderBy(desc(otpTokens.createdAt))
+	// 	.limit(1);
+
+	// if (latest) {
+	// 	const elapsed = now.getTime() - new Date(latest.lastSentAt).getTime();
+	// 	if (elapsed < RESEND_COOLDOWN_MS) {
+	// 		const waitSeconds = Math.ceil((RESEND_COOLDOWN_MS - elapsed) / 1000);
+	// 		throw new AppError(
+	// 			`Please wait ${waitSeconds}s before requesting another OTP.`,
+	// 			429,
+	// 		);
+	// 	}
+
+	// 	// Invalidate previous unconsumed OTPs for this flow
+	// 	await db
+	// 		.update(otpTokens)
+	// 		.set({ consumedAt: now })
+	// 		.where(
+	// 			and(
+	// 				eq(otpTokens.identifier, normalized),
+	// 				eq(otpTokens.purpose, purpose),
+	// 				isNull(otpTokens.consumedAt),
+	// 			),
+	// 		);
+	// }
+
+	// // Generate and store hashed OTP
+	// const otp = generateOtp(6);
+	// const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
+
+	// const [inserted] = await db
+	// 	.insert(otpTokens)
+	// 	.values({
+	// 		identifier: normalized,
+	// 		purpose,
+	// 		otpHash: hashOtp(otp),
+	// 		attempts: 0,
+	// 		lastSentAt: now,
+	// 		expiresAt,
+	// 	})
+	// 	.returning();
+
+	// try {
+	// 	await sendOtpNotification({ identifier: normalized, otp, purpose });
+	// } catch {
+	// 	await db.delete(otpTokens).where(eq(otpTokens.id, inserted.id));
+	// 	throw new AppError("Failed to send OTP email. Please try again.", 502);
+	// }
+
+	// return { expiresAt };
+
 	const normalized = identifier.trim().toLowerCase();
-	const now = new Date();
+	const { otpKey, cooldownKey, attemptsKey } = otpKeys(normalized, purpose);
 
-	// Enforce 60-second resend cooldown per (identifier, purpose)
-	const [latest] = await db
-		.select()
-		.from(otpTokens)
-		.where(
-			and(
-				eq(otpTokens.identifier, normalized),
-				eq(otpTokens.purpose, purpose),
-				isNull(otpTokens.consumedAt),
-			),
-		)
-		.orderBy(desc(otpTokens.createdAt))
-		.limit(1);
-
-	if (latest) {
-		const elapsed = now.getTime() - new Date(latest.lastSentAt).getTime();
-		if (elapsed < RESEND_COOLDOWN_MS) {
-			const waitSeconds = Math.ceil((RESEND_COOLDOWN_MS - elapsed) / 1000);
-			throw new AppError(
-				`Please wait ${waitSeconds}s before requesting another OTP.`,
-				429,
-			);
-		}
-
-		// Invalidate previous unconsumed OTPs for this flow
-		await db
-			.update(otpTokens)
-			.set({ consumedAt: now })
-			.where(
-				and(
-					eq(otpTokens.identifier, normalized),
-					eq(otpTokens.purpose, purpose),
-					isNull(otpTokens.consumedAt),
-				),
-			);
+	// atomic 60sec resend cooldown check
+	const acquired = await redis.set(cooldownKey, "1", {
+		nx: true,
+		ex: RESEND_COOLDOWN_SEC,
+	});
+	if (!acquired) {
+		const waitSeconds = Math.max(1, await redis.ttl(cooldownKey));
+		throw new AppError(
+			`Please wait ${waitSeconds}s before requesting another OTP.`,
+			429,
+		);
 	}
 
-	// Generate and store hashed OTP
 	const otp = generateOtp(6);
-	const expiresAt = new Date(now.getTime() + OTP_TTL_MS);
+	const expiresAt = new Date(Date.now() + OTP_TTL_SEC * 1000);
 
-	const [inserted] = await db
-		.insert(otpTokens)
-		.values({
-			identifier: normalized,
-			purpose,
-			otpHash: hashOtp(otp),
-			attempts: 0,
-			lastSentAt: now,
-			expiresAt,
-		})
-		.returning();
+	// Store hashed OTP + reset attempts counter (auto-expires after 5 min)
+	await Promise.all([
+		redis.set(otpKey, { otpHash: hashOtp(otp) }, { ex: OTP_TTL_SEC }),
+		redis.set(attemptsKey, 0, { ex: OTP_TTL_SEC }),
+	]);
 
 	try {
 		await sendOtpNotification({ identifier: normalized, otp, purpose });
 	} catch {
-		await db.delete(otpTokens).where(eq(otpTokens.id, inserted.id));
+		// roll back all 3 keys if email fails so user can retry immediately
+		await redis.del(otpKey, cooldownKey, attemptsKey);
 		throw new AppError("Failed to send OTP email. Please try again.", 502);
 	}
 
@@ -200,37 +248,19 @@ export async function login({ email, password }) {
 export async function verifyOtp({ identifier, purpose, otp }) {
 	const normalized = identifier.trim().toLowerCase();
 	const now = new Date();
+	const { otpKey, cooldownKey, attemptsKey } = otpKeys(normalized, purpose);
 
-	const [record] = await db
-		.select()
-		.from(otpTokens)
-		.where(
-			and(
-				eq(otpTokens.identifier, normalized),
-				eq(otpTokens.purpose, purpose),
-				isNull(otpTokens.consumedAt),
-			),
-		)
-		.orderBy(desc(otpTokens.createdAt))
-		.limit(1);
-
+	const record = await redis.get(otpKey);
 	if (!record) {
-		throw new AppError("No active OTP found. Please request a new one.", 400);
+		throw new AppError(
+			"No active or valid OTP found. Please request a new one.",
+			400,
+		);
 	}
 
-	if (new Date(record.expiresAt) < now) {
-		await db
-			.update(otpTokens)
-			.set({ consumedAt: now })
-			.where(eq(otpTokens.id, record.id));
-		throw new AppError("OTP has expired. Please request a new one.", 400);
-	}
-
-	if (record.attempts >= MAX_OTP_ATTEMPTS) {
-		await db
-			.update(otpTokens)
-			.set({ consumedAt: now })
-			.where(eq(otpTokens.id, record.id));
+	const attempts = Number((await redis.get(attemptsKey)) || 0);
+	if (attempts >= MAX_OTP_ATTEMPTS) {
+		await redis.del(otpKey, attemptsKey);
 		throw new AppError(
 			"Maximum OTP attempts exceeded. Request a new OTP.",
 			429,
@@ -238,17 +268,19 @@ export async function verifyOtp({ identifier, purpose, otp }) {
 	}
 
 	if (hashOtp(otp.trim()) !== record.otpHash) {
-		await db
-			.update(otpTokens)
-			.set({ attempts: sql`${otpTokens.attempts} + 1` })
-			.where(eq(otpTokens.id, record.id));
+		const updatedAttempts = await redis.incr(attemptsKey);
+		if (updatedAttempts >= MAX_OTP_ATTEMPTS) {
+			await redis.del(otpKey, attemptsKey);
+			throw new AppError(
+				"Maximum OTP attempts exceeded. Request a new OTP.",
+				429,
+			);
+		}
 		throw new AppError("Invalid OTP.", 400);
 	}
 
-	await db
-		.update(otpTokens)
-		.set({ consumedAt: now })
-		.where(eq(otpTokens.id, record.id));
+	// Consume OTP immediately
+	await redis.del(otpKey, cooldownKey, attemptsKey);
 
 	const [user] = await db
 		.select()
