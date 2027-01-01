@@ -7,6 +7,7 @@ export default defineConfig({
 		"./src/models/otpSchema.js",
 		"./src/models/showSchema.js",
 		"./src/models/catalogMetaSchema.js",
+		"./src/models/venueBookingSchema.js",
 	],
 	out: "./drizzle",
 	dialect: "postgresql",
