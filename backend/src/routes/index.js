@@ -5,6 +5,7 @@ import showRoutes from "./showRoutes.js";
 import catalogMetaRoutes from "./catalogMetaRoutes.js";
 import eventRoutes from "./eventRoutes.js";
 import searchRoutes from "./searchRoutes.js";
+import bookingRoutes from "./bookingRoutes.js";
 
 const router = express.Router();
 
@@ -21,5 +22,7 @@ router.use("/", catalogMetaRoutes);
 router.use("/events", eventRoutes);
 //search
 router.use("/search", searchRoutes);
+//booking
+router.use("/", bookingRoutes);
 
 export default router;
